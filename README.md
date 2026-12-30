@@ -28,7 +28,7 @@ The project is still under construction:
 - [x] terminal output with colours
 - [x] config file validator
 - [ ] main program `a_maze_ing.py` and default config file
-- [ ] shortest path from entry to exit
+- [x] shortest path from entry to exit
 - [ ] output file
 - [ ] interactive menu (new maze, show / hide path, change colours)
 - [ ] `Makefile`, `LICENSE.md` and the pip package `mazegen-*`
@@ -53,7 +53,7 @@ python3 a_maze_ing.py config.txt
 ### Tests
 
 ```bash
-for i in 0 1 2 3 4 5; do python3 test$i.py; done
+for i in 0 1 2 3 4 5 6; do python3 test$i.py; done
 ```
 
 | file | tests |
@@ -64,6 +64,7 @@ for i in 0 1 2 3 4 5; do python3 test$i.py; done
 | `test3.py` | movement |
 | `test4.py` | terminal output |
 | `test5.py` | imperfect maze and `Foreman` |
+| `test6.py` | shortest path |
 
 ### Check the code
 
@@ -133,6 +134,20 @@ This is known as **braiding**. It runs after phase one, just if `PERFECT=False`.
 
 Phase two just adds passages, so the maze stays connected. Two dead ends are
 left, because they are surrounded by the "42" on three sides.
+
+### Shortest path
+
+We use **breadth-first search** (BFS). It runs in two phases as well:
+
+1. `.search()` starts at the goal and spreads like water. Each cell it
+   discovers gets a signpost, which points one step closer to the goal.
+2. `.walk()` starts at the start, follows the signposts and collects the
+   letters `N`, `E`, `S`, `W`.
+
+All cells with distance 1 are explored before all cells with distance 2 and so
+on. So the first signpost of a cell always belongs to a shortest way, even if
+the maze has loops. If there are several shortest paths, one of them is
+returned. The signposts are stored in the `RelativeMazeMap` of the goal.
 
 ### Why this algorithm
 
@@ -214,7 +229,22 @@ print(dom.cells[0][0].north_wall)
 A set bit means the wall is closed. A cell of the "42" is `f`, all of its walls
 are closed.
 
-`TODO: access to the solution, as soon as the solver exists`
+### Access the solution
+
+```python
+from maze.solve import PathFinder
+
+dom.set_start((0, 0))
+dom.set_goal((19, 14))
+dom.set_unvisit_all()
+
+finder = PathFinder(dom)
+print(finder.solve())       # for example "EESSW...", empty if there is no way
+print(cli.get_maze_output())    # the cells of the path are marked
+```
+
+For an animation call `.search()` until it returns `False`, then
+`.init_walk()` once and `.walk()` until it returns `False`.
 
 ### Validate a config file
 
@@ -256,7 +286,9 @@ colours. Call `.set_frame()` after changing the style.
 | `MazeRunner` | moves inside of the maze, can't walk through walls |
 | `ConstructionWorker` | a `MazeRunner` who can carve passages |
 | `Foreman` | a `MazeRunner` who looks for open 3x3 areas |
-| `MazeMap` | keeps a map of the maze for each cell |
+| `PathFinder` | a `MazeRunner` who finds the shortest path |
+| `RelativeMazeMap` | directions seen from one cell, notebook of the `PathFinder` |
+| `MazeMap` | keeps a `RelativeMazeMap` for each cell |
 | `CLIOutput` | draws the maze in the terminal |
 | `MazeGenInputValidator` | checks and reads the config file |
 
@@ -267,13 +299,14 @@ a_maze_ing/
 ├── README.md
 ├── base.py                 config file validator
 ├── test_config.txt         example for a config file
-├── test0.py ... test5.py
+├── test0.py ... test6.py
 └── maze/
     ├── base.py, obj.py     Maze
     ├── cells/              RegularCell, FourtyTwoCell
     ├── construct/          ConstructionWorker, Foreman
-    ├── map/                MazeMap
+    ├── map/                RelativeMazeMap, MazeMap
     ├── move/               MazeRunner
+    ├── solve/              PathFinder
     ├── ui/
     │   └── cli/            CLIOutput
     │       └── styles/     colours and symbols
@@ -344,6 +377,7 @@ After that we used Claude (Anthropic) for the following tasks:
 | bug fixes | `base.py`, `maze/construct/obj.py`, `maze/move/base.py`, `maze/ui/cli/`, `maze/values/constants.py` | fixed the bugs of this list, for example seeds which nearly always led to the same mazes |
 | brainstorming | imperfect maze | explained and compared strategies in pseudocode |
 | implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `test5.py` | wrote the code and the tests |
+| shortest path | `PathFinder`, `test6.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
 | documentation | `README.md`, commit messages | wrote drafts |
 
 The design of the imperfect maze was developed together. These ideas were ours:
