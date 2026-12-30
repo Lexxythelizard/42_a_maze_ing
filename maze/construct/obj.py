@@ -9,6 +9,7 @@
 import random
 import maze.base as blueprint
 from maze.construct.base import MazeDrill
+from maze.construct.foreman import Foreman
 from maze.move import MazeRunner
 # from maze.values.constants import Directions
 
@@ -38,6 +39,8 @@ class ConstructionWorker(MazeRunner, MazeDrill):
                         int: 0 by default
         __rng:          the one random generator of this worker
                         restarted by .set_seed()
+        __foreman:      looks for open 3x3 areas while tearing down
+                        None until .init_tear_down() was called
 
     assign it to a position by initializing, call .init_work_stack()
     and then call .process() over and over until it returns False
@@ -47,12 +50,17 @@ class ConstructionWorker(MazeRunner, MazeDrill):
             You initializing the instance, then set .seed and .shuffle
             and loop from outside with time.sleep()
             and display every step with ascii rendering :)
+
+    for an imperfect maze (PERFECT=False) after .process() is done:
+        call .init_tear_down() once
+        and then .tear_down_perfection() until it returns False
     """
 
     __work_stack: dict[tuple[int, int], list[str]]
     __shuffle: bool
     __seed: int
     __rng: random.Random
+    __foreman: Foreman | None
 
     def __init__(
         self,
@@ -69,6 +77,7 @@ class ConstructionWorker(MazeRunner, MazeDrill):
         self.__shuffle = False
         self.__seed = 0
         self.__rng = random.Random(self.__seed)
+        self.__foreman = None
 
     @property
     def work_stack(self) -> dict[tuple[int, int], list[str]]:
@@ -196,4 +205,102 @@ class ConstructionWorker(MazeRunner, MazeDrill):
         self._remove_current_position_from_workstack()
         if (self.__work_stack):
             self._set_position(list(self.__work_stack.keys())[-1])
+        return (True)
+
+    def count_exits(self) -> int:
+
+        """
+        Counts the open walls of the current cell
+        0: completely closed (42 cell);     1: dead end
+        """
+
+        count: int
+
+        count = 0
+        count += (1 if self.is_open_east() else 0)
+        count += (1 if self.is_open_south() else 0)
+        count += (1 if self.is_open_west() else 0)
+        count += (1 if self.is_open_north() else 0)
+        return (count)
+
+    def init_tear_down(self) -> bool:
+
+        """
+        Prepares .tear_down_perfection()
+        call it once, after the perfect maze is carved
+
+        fills work_stack with all the dead ends
+        {<coord>: list[<directions with neighbour and closed wall>]}
+        if .shuffle is True, shuffles cells and directions
+        initializes the Foreman
+
+        returns False if .process() is not done yet, else returns True
+        """
+
+        coords: list[tuple[int, int]]
+        directions: list[str]
+
+        if (self.__work_stack):
+            return (False)
+
+        coords = [
+            (x, y) for y in range(self.dom.height)
+            for x in range(self.dom.width)
+        ]
+        if (self.__shuffle):
+            self.__rng.shuffle(coords)
+
+        for coord in coords:
+            self._set_position(coord)
+            if (self.count_exits() != 1):
+                continue
+            directions = [
+                element for element in self.get_ordererd_directions()
+                if self.is_neighbour(
+                    maze=self.dom, coord=coord, direction=element
+                ) and not self.is_open(element)
+            ]
+            if (self.__shuffle):
+                self.__rng.shuffle(directions)
+            self.__work_stack[coord] = directions
+
+        self.__foreman = Foreman(self.dom, self.position)
+        return (True)
+
+    def tear_down_perfection(self) -> bool:
+
+        """
+        Opens one dead end per call, this makes a loop out of it
+        picks the last item in work_stack, moves there and opens
+        the first wall which is openable and doesn't create an
+        open 3x3 area
+
+        the item gets removed in any case: the two dead ends inside
+        of the 42 pattern can't be opened
+
+        returns True after it finished one dead end
+        returns False if work_stack was empty or
+        .init_tear_down() wasn't called
+        """
+
+        coord: tuple[int, int]
+        directions: list[str]
+
+        if (self.__foreman is None or not self.__work_stack):
+            return (False)
+
+        coord, directions = list(self.__work_stack.items())[-1]
+        self._set_position(coord)
+
+        # a neighbour could have opened this dead end already
+        if (self.count_exits() == 1):
+            for direction in directions:
+                # False if neighbour is a 42 cell
+                if (not self.carve_passage(direction)):
+                    continue
+                if (not self.__foreman.touches_3x3(coord)):
+                    break
+                self.dom.close_wall(coord, direction)
+
+        self._remove_current_position_from_workstack()
         return (True)

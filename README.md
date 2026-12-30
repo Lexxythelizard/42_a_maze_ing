@@ -4,25 +4,311 @@
 
 ## Description
 
-`A-maze-ing` is a maze generating and maze solving project.
+`A-maze-ing` is a maze generating and maze solving project written in Python.
 
-The goal of this project is to .... [under construction]
+The goal is a program that reads a config file, generates a random maze with a
+visible "42" in its center, displays it in the terminal and writes it to an
+output file. The same seed always leads to the same maze.
+
+There are two kinds of mazes:
+
+| | `PERFECT=True` | `PERFECT=False` |
+|---|---|---|
+| ways between two cells | exactly one | several (loops) |
+| dead ends | many | just the two inside of the "42" |
+| made for | classic maze | a board for a Pac-Man-like game |
+
+### Status
+
+The project is still under construction:
+
+- [x] cells, walls, frame and the "42" pattern
+- [x] perfect maze
+- [x] imperfect maze
+- [x] terminal output with colours
+- [x] config file validator
+- [ ] main program `a_maze_ing.py` and default config file
+- [ ] shortest path from entry to exit
+- [ ] output file
+- [ ] interactive menu (new maze, show / hide path, change colours)
+- [ ] `Makefile`, `LICENSE.md` and the pip package `mazegen-*`
 
 
 ## Instructions
 
-Include this `[library/snippet/binary/...]`
+### Requirements
 
-```[language]
-[Your Code here]
-```
+- Python 3.10 or later
+- no other packages are needed to run the project
+- `flake8` and `mypy` for checking the code
 
-`[describe how to interact in Terminal]` 
+### Run
+
+`TODO: add as soon as a_maze_ing.py and the Makefile exist`
 
 ```bash
-python3 ...
+python3 a_maze_ing.py config.txt
 ```
 
+### Tests
+
+```bash
+for i in 0 1 2 3 4 5; do python3 test$i.py; done
+```
+
+| file | tests |
+|---|---|
+| `test0.py` | cells |
+| `test1.py` | maze, frame and "42" |
+| `test2.py` | maze maps |
+| `test3.py` | movement |
+| `test4.py` | terminal output |
+| `test5.py` | imperfect maze and `Foreman` |
+
+### Check the code
+
+```bash
+flake8 maze base.py
+mypy --strict maze base.py
+```
+
+---
+
+## Config file
+
+One `KEY=VALUE` per line, without spaces around the `=`.
+Blank lines and lines starting with `#` are ignored.
+
+```
+# size of the maze in cells
+WIDTH=20
+HEIGHT=15
+# coords are x,y and start at 0,0 (upper left corner)
+ENTRY=0,0
+EXIT=19,14
+OUTPUT_FILE=maze.txt
+PERFECT=True
+```
+
+| key | value | rules |
+|---|---|---|
+| `WIDTH` | integer | greater than 0 |
+| `HEIGHT` | integer | greater than 0 |
+| `ENTRY` | `x,y` | inside of the maze |
+| `EXIT` | `x,y` | inside of the maze, different from `ENTRY` |
+| `OUTPUT_FILE` | file name | not empty |
+| `PERFECT` | `True` or `False` | exactly this spelling |
+
+All six keys are required and each key can be used just once.
+
+The "42" needs a maze of at least 9 x 7 cells. Smaller mazes are generated
+without it.
+
+---
+
+## Algorithm
+
+### Phase one: perfect maze
+
+We use **depth-first search with backtracking** (also known as *recursive
+backtracker*), but iterative with a stack instead of recursive.
+
+1. All walls are closed, the worker starts in one cell.
+2. He carves a passage to a random neighbour he hasn't visited yet.
+3. If there is no such neighbour, he goes back to the last cell.
+4. The maze is done when the stack is empty.
+
+Each cell gets connected exactly once. So every cell is reachable and there are
+no loops.
+
+### Phase two: imperfect maze
+
+This is known as **braiding**. It runs after phase one, just if `PERFECT=False`.
+
+1. All dead ends (cells with exactly one exit) are put on the stack.
+2. For each of them the worker opens one more random wall. This makes a loop
+   out of the dead end.
+3. The `Foreman` checks if this created an open 3x3 area, which is forbidden.
+   If so, the wall gets closed again and the worker tries the next one.
+
+Phase two just adds passages, so the maze stays connected. Two dead ends are
+left, because they are surrounded by the "42" on three sides.
+
+### Why this algorithm
+
+- **Step by step:** each call of `.process()` or `.tear_down_perfection()` does
+  one single step. So the generation can be displayed as an animation, and
+  there is no recursion limit for big mazes.
+- **Fits to our objects:** it works like somebody walking through the maze and
+  carving passages, this is what `ConstructionWorker` does.
+- **The "42" is easy to keep:** its cells are locked and marked as visited,
+  so the worker walks around them.
+- **One base for both modes:** the imperfect maze is made out of the perfect
+  one, no second generator is needed.
+- **Look:** it creates long and winding corridors.
+
+---
+
+## Reusable code
+
+The package `./maze` is independent from the rest of the project. It can be
+imported by any other project and needs nothing but the standard library.
+
+`TODO: update as soon as the class MazeGenerator and the package mazegen-* exist`
+
+### Generate a maze
+
+```python
+import maze
+import maze.ui as ui
+from maze.construct import ConstructionWorker
+
+# custom parameters
+size = (20, 15)
+seed = 42
+perfect = False
+
+# prepare the maze: "42", frame, then close all the other walls
+dom = maze.Maze(size)
+dom.set_fourty_two()        # returns False if maze is too small
+dom.close_frame()
+for x in range(dom.width):
+    for y in range(dom.height):
+        dom.cells[x][y].close_mult_walls(15)
+
+# phase one: perfect maze
+worker = ConstructionWorker(dom=dom, position=(0, 0))
+worker.shuffle_on()
+worker.set_seed(seed)
+worker._add_current_position_to_work_stack()
+while (worker.process()):
+    pass
+
+# phase two: imperfect maze
+if (not perfect):
+    worker.init_tear_down()
+    while (worker.tear_down_perfection()):
+        pass
+
+# display it
+dom.set_unvisit_all()
+cli = ui.CLIOutput(dom)
+cli.set_style("greenred")
+cli.set_frame()
+print(cli.get_maze_output())
+```
+
+The same size, seed and start position always lead to the same maze.
+
+### Access the structure
+
+```python
+# one hexadecimal digit per cell, one line per row
+print(dom)
+
+# walls of a single cell: north = 1, east = 2, south = 4, west = 8
+print(int(dom.cells[0][0]))
+print(dom.cells[0][0].north_wall)
+```
+
+A set bit means the wall is closed. A cell of the "42" is `f`, all of its walls
+are closed.
+
+`TODO: access to the solution, as soon as the solver exists`
+
+### Validate a config file
+
+`MazeGenInputValidator` in `./base.py` can be used on its own. Call the methods
+in this order, each one relies on the one before:
+
+```python
+from base import MazeGenInputValidator as Validator
+
+name = "test_config.txt"
+if (
+    Validator.validate_file(name)
+    and Validator.validate_format(name)
+    and Validator.validate_values(name)
+):
+    print(Validator.extract_param_dict(name))
+```
+
+---
+
+## Display options
+
+The colours of the walls and of the "42" can be combined:
+`.set_style("<walls><42>")`, for example `"greenred"` or `"blueyellow"`.
+
+Available colours are `red`, `green`, `blue` and `yellow`. `"default"` uses no
+colours. Call `.set_frame()` after changing the style.
+
+---
+
+## Architecture
+
+### Objects
+
+| class | job |
+|---|---|
+| `Maze` | holds the cells, opens and closes walls on both sides |
+| `RegularCell`, `FourtyTwoCell` | one cell, stores its walls as four bits |
+| `MazeRunner` | moves inside of the maze, can't walk through walls |
+| `ConstructionWorker` | a `MazeRunner` who can carve passages |
+| `Foreman` | a `MazeRunner` who looks for open 3x3 areas |
+| `MazeMap` | keeps a map of the maze for each cell |
+| `CLIOutput` | draws the maze in the terminal |
+| `MazeGenInputValidator` | checks and reads the config file |
+
+### Tree
+
+```
+a_maze_ing/
+├── README.md
+├── base.py                 config file validator
+├── test_config.txt         example for a config file
+├── test0.py ... test5.py
+└── maze/
+    ├── base.py, obj.py     Maze
+    ├── cells/              RegularCell, FourtyTwoCell
+    ├── construct/          ConstructionWorker, Foreman
+    ├── map/                MazeMap
+    ├── move/               MazeRunner
+    ├── ui/
+    │   └── cli/            CLIOutput
+    │       └── styles/     colours and symbols
+    └── values/             directions and the "42" pattern
+```
+
+---
+
+## Team and project management
+
+### Roles
+
+| login | role |
+|---|---|
+| adamasch | `TODO` |
+| lenivorb | `TODO` |
+
+### Planning
+
+`TODO: anticipated planning and how it evolved until the end`
+
+### What worked well and what could be improved
+
+`TODO`
+
+### Tools
+
+- git for version control
+- python3 for interpreting and for try out in terminal
+- flake8 for norming
+- mypy --strict for norming / bug prevention
+- assert for testing
+- Claude (AI), see [AI usage](#ai-usage)
+
+---
 
 ## Resources
 
@@ -33,79 +319,38 @@ python3 ...
 **python3**
 - help()
 - try out in terminal
+- https://docs.python.org/3/
 
-**makefile**
-- ...
+**mazes**
+- Wikipedia, maze generation algorithms : https://en.wikipedia.org/wiki/Maze_generation_algorithm
+- Think Labyrinth, maze algorithms : https://astrolog.org/labyrnth/algrithm.htm
 
 **common webpages**
 - Geeks for Geeks : https://www.geeksforgeeks.org/
 - stackoverflow : https://stackoverflow.com/
 - pythontutorial : https://www.pythontutorial.net/
 - realpython : https://realpython.com/
-- ... 
-
-### Tools
-
-- python3 for interpreting and for try out in terminal
-- make for build automation
-- flake8 for norming
-- python --strict for norming / bug prevention
-- assert
 
 ### AI usage
 
-AI assistance was used for:
-- not yet
+The code base was designed, written and tested by hand: cells, maze, movement,
+maps, the perfect maze, terminal output and the config file validator.
+After that we used Claude (Anthropic) for the following tasks:
 
----
+| task | part of the project | what AI did |
+|---|---|---|
+| requirements | subject | turned the subject into a checklist |
+| code review | whole code | listed bugs and missing parts |
+| bug fixes | `base.py`, `maze/construct/obj.py`, `maze/move/base.py`, `maze/ui/cli/`, `maze/values/constants.py` | fixed the bugs of this list, for example seeds which nearly always led to the same mazes |
+| brainstorming | imperfect maze | explained and compared strategies in pseudocode |
+| implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `test5.py` | wrote the code and the tests |
+| documentation | `README.md`, commit messages | wrote drafts |
 
-## Structs / Objects
+The design of the imperfect maze was developed together. These ideas were ours:
+a second phase which works step by step like `.process()`, the stack of dead
+ends, `.count_exits()` and the `Foreman` as a class of its own. AI pointed out
+a gap in our first draft of the 3x3 check: the path of the `Foreman` crossed
+just 8 of the 12 inner walls.
 
-### overview
-
-- ...
-
-### define
-
-
-```python
-
-...
-```
-
----
-
-## Architecture
-
-### Tree
-
-```
-a-maze-ing/
-├── README.md
-└── maze/
-    ├── __init__.py
-    ├── base.py
-    ├── obj.py
-    ├── cells/
-    │   ├── __init__.py
-    │   ├── base.py
-    │   └── obj.py
-    ├── map/
-    │   ├── __init__.py
-    │   ├── base.py
-    │   └── obj.py
-    ├── move/
-    │   ├── __init__.py
-    │   └── base.py
-    └── values/
-        └── constants.py
-
-```
-
----
-
-## Author
-`[Your Name]`
-42 Berlin login: `[Your intra]`
-
-private Github:	`[Your GitHub]`
+We read the generated code, ran the tests and checked it with `flake8` and
+`mypy --strict` before using it.
