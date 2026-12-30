@@ -92,7 +92,7 @@ class Output(MazeInterface):
         """
 
         self.set_frame()
-        return (self.frame % ((' ') * (self.dom.width * self.dom.height)))
+        return (self.frame % ((' ',) * (self.dom.width * self.dom.height)))
 
     def get_maze_output(
         self

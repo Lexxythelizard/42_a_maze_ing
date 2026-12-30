@@ -33,7 +33,7 @@ class StyleSheet:
     default = {'re_color': '', 'ft_color': ''}
 
     redred = {'re_color': 'red', 'ft_color': 'red'}
-    redgren = {'re_color': 'red', 'ft_color': 'green'}
+    redgreen = {'re_color': 'red', 'ft_color': 'green'}
     redblue = {'re_color': 'red', 'ft_color': 'blue'}
     redyellow = {'re_color': 'red', 'ft_color': 'yellow'}
 
@@ -55,7 +55,7 @@ class StyleSheet:
     color_styles = {
         'default': default,
         'redred': redred,
-        'redgren': redgren,
+        'redgreen': redgreen,
         'redblue': redblue,
         'redyellow': redyellow,
         'greenred': greenred,

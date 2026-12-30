@@ -123,14 +123,25 @@ class FourtyTwoSymbol:
 
     @classmethod
     def fits_in(cls, width: int, height: int) -> bool:
-        return ((width - cls.ft_width > 0) and (height - cls.ft_height > 0))
+        """
+        checks if the symbol fits in with at least one free cell on each
+        side, otherwise it could cut off cells from the rest of the maze
+        smallest possible maze: 9 x 7
+        """
+        return (
+            (width >= cls.ft_width + 2) and (height >= cls.ft_height + 2)
+        )
 
     @classmethod
     def get_start_coord(cls, width: int, height: int) -> tuple[int, int]:
-
+        """
+        returns the coord of the upper left corner of the symbol
+        column width // 2 always hits the gap between "4" and "2",
+        so the center of the maze stays free
+        """
         return (
             (
-                int((width - cls.ft_width) / 2),
-                int((height - cls.ft_height) / 2)
+                width // 2 - cls.ft_width // 2,
+                (height - cls.ft_height) // 2
             )
         )

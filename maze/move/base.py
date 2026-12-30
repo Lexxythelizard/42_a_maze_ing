@@ -50,11 +50,6 @@ class Orientation(abc.ABC):
         y1: int
         x2: int
         y2: int
-        width: int
-        height: int
-        x_ctrl: int
-        y_ctrl: int
-        catch: tuple[int, int]
 
         neighbours = list()
         x1, y1 = coord
@@ -64,15 +59,7 @@ class Orientation(abc.ABC):
 
         if (raw):
             return (neighbours)
-        width = maze.width
-        height = maze.height
-        catch = (-1, -1)
-        for idx, el in enumerate(neighbours):
-            x_ctrl, y_ctrl = el
-            if (not ((0 <= x_ctrl < width) and (0 <= y_ctrl < height))):
-                catch = neighbours.pop(idx)
-        del catch
-        return (neighbours)
+        return ([el for el in neighbours if maze.validate_coord(el)])
 
     @staticmethod
     def get_neighbour_by_direction(

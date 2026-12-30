@@ -7,6 +7,7 @@
 # from maze.cells import Cell
 # import typing
 import random
+import maze.base as blueprint
 from maze.construct.base import MazeDrill
 from maze.move import MazeRunner
 # from maze.values.constants import Directions
@@ -35,6 +36,8 @@ class ConstructionWorker(MazeRunner, MazeDrill):
                         bool: False by default
         __seed:         fixed seed to use if shuffle
                         int: 0 by default
+        __rng:          the one random generator of this worker
+                        restarted by .set_seed()
 
     assign it to a position by initializing, call .init_work_stack()
     and then call .process() over and over until it returns False
@@ -46,9 +49,26 @@ class ConstructionWorker(MazeRunner, MazeDrill):
             and display every step with ascii rendering :)
     """
 
-    __work_stack: dict[tuple[int, int], list[str]] = {}
-    __shuffle: bool = False
-    __seed: int = 0
+    __work_stack: dict[tuple[int, int], list[str]]
+    __shuffle: bool
+    __seed: int
+    __rng: random.Random
+
+    def __init__(
+        self,
+        dom: blueprint.BlueprintMaze,
+        position: tuple[int, int] = (0, 0)
+    ) -> None:
+
+        """
+        every worker gets its own work_stack and its own random generator
+        """
+
+        super().__init__(dom, position)
+        self.__work_stack = {}
+        self.__shuffle = False
+        self.__seed = 0
+        self.__rng = random.Random(self.__seed)
 
     @property
     def work_stack(self) -> dict[tuple[int, int], list[str]]:
@@ -70,16 +90,18 @@ class ConstructionWorker(MazeRunner, MazeDrill):
 
     def shuffle_on(self) -> None:
         """
-        turns shuffle on --> 
+        turns shuffle on --> random maze, depends on .seed
         """
         self.__shuffle = True
 
     def set_seed(self, seed: int) -> None:
         """
-        sets seed value to seed
+        sets seed value to seed and restarts the random generator with it
+        same seed --> same maze
         """
         # TODO: Implement Guard
         self.__seed = seed
+        self.__rng = random.Random(seed)
 
     def _add_current_position_to_work_stack(self) -> int:
 
@@ -104,7 +126,7 @@ class ConstructionWorker(MazeRunner, MazeDrill):
             element for element in directions if not self.is_visited(element)
         ]
         if (self.__shuffle):
-            random.Random(self.__seed).shuffle(directions)
+            self.__rng.shuffle(directions)
         self.work_stack.update({self.position: directions})
         return (len(directions))
 
@@ -166,9 +188,7 @@ class ConstructionWorker(MazeRunner, MazeDrill):
         while (directions):
             direction = directions.pop(0)
 
-            if (ctrl := self.traverse(direction)):
-                print("ctrl", ctrl)
-                print("pos", self.position)
+            if (self.traverse(direction)):
                 self._add_current_position_to_work_stack()
                 return (True)
 
