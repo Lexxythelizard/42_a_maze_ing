@@ -93,7 +93,22 @@ class BlueprintMazeGen(abc.ABC):
 class MazeGenInputValidator(abc.ABC):
 
     """
-    DOC
+    Checks and reads the config file
+
+    stats:
+        required_keys:  each of them has to be in the config file
+        number_keys:    keys with an integer as value
+        coord_keys:     keys with a coord x,y as value
+        max_size:       maximum for WIDTH and HEIGHT
+        max_digits:     maximum number of digits of an integer
+        error:          the reason why the last check returned False
+                        empty if everything was fine
+
+    call the methods in this order, each one relies on the one before:
+        .validate_file()
+        .validate_format()
+        .validate_values()
+        .extract_param_dict()
     """
 
     required_keys = [
@@ -104,20 +119,60 @@ class MazeGenInputValidator(abc.ABC):
         'OUTPUT_FILE',
         'PERFECT'
     ]
+    number_keys = ['WIDTH', 'HEIGHT', 'SEED']
+    coord_keys = ['ENTRY', 'EXIT']
 
-    @staticmethod
-    def validate_file(filename: str) -> bool:
+    max_size = 100
+    # python refuses to convert strings with more than 4300 digits
+    max_digits = 18
+
+    error: str = ""
+
+    @classmethod
+    def _fail(cls, reason: str) -> bool:
 
         """
-        Checks if the file exists and if programm has permission to open it
-        returns True or False
+        stores the reason in .error and always returns False
+        so each check can do both in one line: return (cls._fail("..."))
         """
 
-        try:
-            open(filename, 'r')
+        cls.error = reason
+        return (False)
 
-        except (FileNotFoundError, PermissionError):
+    @classmethod
+    def _is_number(cls, value: str) -> bool:
+
+        """
+        checks if value is an integer without sign and not too long
+        .isdigit() is not enough, it also accepts characters like '²'
+        """
+
+        if (not (0 < len(value) <= cls.max_digits)):
             return (False)
+        for c in value:
+            if (c not in '0123456789'):
+                return (False)
+        return (True)
+
+    @classmethod
+    def validate_file(cls, filename: str) -> bool:
+
+        """
+        Checks if the file exists, if programm has permission to open it
+        and if it is a readable text file (no directory, no binary file)
+        returns True or False, the reason is in .error
+        """
+
+        cls.error = ""
+        try:
+            with open(filename, 'r') as f:
+                f.read()
+
+        except OSError as error:
+            # e.g. "No such file or directory" or "Permission denied"
+            return (cls._fail(error.strerror or "can't open the file"))
+        except UnicodeDecodeError:
+            return (cls._fail("is not a text file"))
 
         return (True)
 
@@ -126,72 +181,86 @@ class MazeGenInputValidator(abc.ABC):
 
         """
         Checks for the format/norm in the config file
-        returns True or False
+        returns True or False, the reason is in .error
 
         NOTE:
         call .validate_file() before passing filename to method
         """
 
-        lines: list[str]
         checked: list[str]
+        key: str
+        value: str
 
-        lines = []
+        cls.error = ""
         checked = []
 
-        lines = cls.read_lines(filename)
+        for el in cls.read_param_lines(filename):
 
-        # filter for hash
-        lines = [el for el in lines if el]
-        lines = [el for el in lines if el[0] != '#']
-
-        if (len(lines) < 6):
-            return (False)
-
-        # count '='
-        for el in lines:
+            # exactly one '=' and a value on both sides of it
             if (el.count('=') != 1):
-                return (False)
+                return (
+                    cls._fail(
+                        "expected KEY=VALUE, got '%s'" % cls._shorten(el)
+                    )
+                )
+            key, value = el.split('=')
+            if (not (key and value)):
+                return (
+                    cls._fail(
+                        "expected KEY=VALUE, got '%s'" % cls._shorten(el)
+                    )
+                )
+            if (key != key.strip() or value != value.strip()):
+                return (
+                    cls._fail(
+                        "no spaces allowed around key and value, got '%s'"
+                        % cls._shorten(el)
+                    )
+                )
 
-        # checks if both sides of '=' contain values
-        for el in lines:
-            temp = el.split('=')
-            if (not (temp[0] and temp[1])):
-                return (False)
+            # checks if key is double
+            if (key in checked):
+                return (cls._fail("%s is used more than once" % key))
 
-        # splits at '=' and applies particular rules to right side
-        for el in lines:
-            temp = el.split('=')
-
-            # checks if value left side is double
-            if (temp[0] in checked):
-                return (False)
-
-            # checks if value of WIDTH and HEIGHT was integer
-            if (temp[0] == 'WIDTH' or temp[0] == 'HEIGHT'):
-                for c in temp[1]:
-                    if c not in '0123456789':
-                        return (False)
+            # checks if value of WIDTH, HEIGHT and SEED was integer
+            if (key in cls.number_keys and not cls._is_number(value)):
+                return (
+                    cls._fail(
+                        "%s has to be an integer (0 or greater), got '%s'"
+                        % (key, cls._shorten(value))
+                    )
+                )
 
             # checks if value of ENTRY and EXIT was tuple[int, int]
-            if (temp[0] == "ENTRY" or temp[0] == "EXIT"):
-                if (temp[1].count(',') != 1):
-                    return (False)
-                for c in temp[1]:
-                    if (c not in "0123456789" and c != ','):
-                        return (False)
+            if (key in cls.coord_keys):
+                temp = value.split(',')
+                if (
+                    len(temp) != 2
+                    or not cls._is_number(temp[0])
+                    or not cls._is_number(temp[1])
+                ):
+                    return (
+                        cls._fail(
+                            "%s has to be x,y (e.g. 0,0), got '%s'"
+                            % (key, cls._shorten(value))
+                        )
+                    )
 
             # checks if value of PERFECT was bool
-            if (temp[0] == 'PERFECT'):
-                if (temp[1] not in ["True", "False"]):
-                    return (False)
+            if (key == 'PERFECT' and value not in ["True", "False"]):
+                return (
+                    cls._fail(
+                        "PERFECT has to be True or False, got '%s'"
+                        % cls._shorten(value)
+                    )
+                )
 
-            checked.append(temp[0])
+            checked.append(key)
 
         # checks if every required key was used
         for key in cls.required_keys:
-            print(key)
             if (key not in checked):
-                return (False)
+                return (cls._fail("%s is missing" % key))
 
         return (True)
 
@@ -200,67 +269,59 @@ class MazeGenInputValidator(abc.ABC):
 
         """
         Parses the configfile to checks its values
-        returns True or False
+        returns True or False, the reason is in .error
 
         NOTE:
         call .validate_format() before passing filename to method
         """
 
-        lines: list[str]
         param_dict: dict[str, typing.Any]
-        n: int
-        tp: tuple[int, int]
+        x: int
+        y: int
 
-        lines = []
-        param_dict = dict()
+        cls.error = ""
+        param_dict = cls.extract_param_dict(filename)
 
-        lines = cls.read_lines(filename)
+        # checks if WIDTH and HEIGHT are in range
+        for key in ("WIDTH", "HEIGHT"):
+            if (not (0 < param_dict[key] <= cls.max_size)):
+                return (
+                    cls._fail(
+                        "%s has to be 1 - %d, got %d"
+                        % (key, cls.max_size, param_dict[key])
+                    )
+                )
 
-        for el in lines:
-            temp = el.split('=')
+        # checks if coords of ENTRY and EXIT are in frame
+        for key in cls.coord_keys:
+            x, y = param_dict[key]
+            if (
+                not (x < param_dict["WIDTH"] and y < param_dict["HEIGHT"])
+            ):
+                return (
+                    cls._fail(
+                        "%s %d,%d is outside of the maze, maximum is %d,%d"
+                        % (
+                            key, x, y,
+                            param_dict["WIDTH"] - 1, param_dict["HEIGHT"] - 1
+                        )
+                    )
+                )
 
-            # stores values of WIDTH and HEIGHT as int
-            if (temp[0] == 'WIDTH' or temp[0] == 'HEIGHT'):
-                n = int(temp[1])
-                param_dict.update({temp[0]: n})
-
-            # stores values of ENTRY and EXIT as tuple[int, int]
-            elif (temp[0] == "ENTRY" or temp[0] == "EXIT"):
-                tp = (int(temp[1].split(',')[0]), int(temp[1].split(',')[1]))
-                param_dict.update({temp[0]: tp})
-
-            # stores values of PERFECT as bool
-            elif (temp[0] == 'PERFECT'):
-                if (temp[1] == "True"):
-                    param_dict.update({temp[0]: True})
-                else:
-                    param_dict.update({temp[0]: False})
-
-            # else just stores values of ANY as str
-            else:
-                param_dict.update({temp[0]: temp[1]})
-
-        # print("test 0: %s" % param_dict)
-
-        # checks if coord of ENTRY is in frame
-        if (param_dict["WIDTH"] <= 0 or param_dict["HEIGHT"] <= 0):
-            return (False)
-
-        # checks if coord of ENTRY is in frame
-        temp_x, temp_y = param_dict["ENTRY"]
-        if (temp_x < 0 or temp_x >= param_dict["WIDTH"]):
-            return (False)
-        if (temp_y < 0 or temp_y >= param_dict["HEIGHT"]):
-            return (False)
-
-        # checks if coord of EXIT is in frame
-        temp_x, temp_y = param_dict["EXIT"]
-        if (temp_x <= 0 or temp_x >= param_dict["WIDTH"]):
-            return (False)
-        if (temp_y <= 0 or temp_y >= param_dict["HEIGHT"]):
-            return (False)
+        # checks if ENTRY and EXIT are different
+        if (param_dict["ENTRY"] == param_dict["EXIT"]):
+            return (cls._fail("ENTRY and EXIT have to be different"))
 
         return (True)
+
+    @staticmethod
+    def _shorten(value: str) -> str:
+
+        """
+        cuts very long values, so an error message stays readable
+        """
+
+        return (value if len(value) <= 30 else value[:30] + "...")
 
     @staticmethod
     def read_lines(filename: str) -> list[str]:
@@ -284,13 +345,28 @@ class MazeGenInputValidator(abc.ABC):
         return (lines)
 
     @classmethod
+    def read_param_lines(cls, filename: str) -> list[str]:
+
+        """
+        Reads the file 'filename' and returns just the lines with parameters
+        blank lines and comments (starting with '#') got filtered out
+        """
+
+        return (
+            [
+                line for line in cls.read_lines(filename)
+                if line.strip() and line[0] != '#'
+            ]
+        )
+
+    @classmethod
     def extract_param_dict(cls, filename: str) -> dict[str, typing.Any]:
 
         """
         returns a dict: {"WIDTH": <int>, ..., "ENTRY": (<int>, <int>), ...}
 
         NOTE:
-        please call: .validate_format() and .validate_values() first
+        please call: .validate_format() first
         """
 
         lines: list[str]
@@ -301,18 +377,18 @@ class MazeGenInputValidator(abc.ABC):
         lines = []
         param_dict = dict()
 
-        lines = cls.read_lines(filename)
+        lines = cls.read_param_lines(filename)
 
         for el in lines:
             temp = el.split('=')
 
-            # stores values of WIDTH and HEIGHT as int
-            if (temp[0] == 'WIDTH' or temp[0] == 'HEIGHT'):
+            # stores values of WIDTH, HEIGHT and SEED as int
+            if (temp[0] in cls.number_keys):
                 n = int(temp[1])
                 param_dict.update({temp[0]: n})
 
             # stores values of ENTRY and EXIT as tuple[int, int]
-            elif (temp[0] == "ENTRY" or temp[0] == "EXIT"):
+            elif (temp[0] in cls.coord_keys):
                 tp = (int(temp[1].split(',')[0]), int(temp[1].split(',')[1]))
                 param_dict.update({temp[0]: tp})
 

@@ -27,7 +27,7 @@ The project is still under construction:
 - [x] imperfect maze
 - [x] terminal output with colours
 - [x] config file validator
-- [ ] main program `a_maze_ing.py` and default config file
+- [x] main program `a_maze_ing.py` and default config file
 - [x] shortest path from entry to exit
 - [ ] output file
 - [ ] interactive menu (new maze, show / hide path, change colours)
@@ -44,16 +44,20 @@ The project is still under construction:
 
 ### Run
 
-`TODO: add as soon as a_maze_ing.py and the Makefile exist`
-
 ```bash
 python3 a_maze_ing.py config.txt
 ```
 
+The only argument is the name of the config file. The maze gets displayed with
+its shortest path. If something is wrong, the program prints one line with the
+reason and stops with exit code 1.
+
+`TODO: add the commands of the Makefile as soon as it exists`
+
 ### Tests
 
 ```bash
-for i in 0 1 2 3 4 5 6; do python3 test$i.py; done
+for i in 0 1 2 3 4 5 6 7; do python3 test$i.py; done
 ```
 
 | file | tests |
@@ -65,17 +69,20 @@ for i in 0 1 2 3 4 5 6; do python3 test$i.py; done
 | `test4.py` | terminal output |
 | `test5.py` | imperfect maze and `Foreman` |
 | `test6.py` | shortest path |
+| `test7.py` | main program, config files and `MazeGenerator` |
 
 ### Check the code
 
 ```bash
-flake8 maze base.py
-mypy --strict maze base.py
+flake8 maze base.py a_maze_ing.py
+mypy --strict maze base.py a_maze_ing.py
 ```
 
 ---
 
 ## Config file
+
+The default config file is `config.txt`.
 
 One `KEY=VALUE` per line, without spaces around the `=`.
 Blank lines and lines starting with `#` are ignored.
@@ -88,19 +95,27 @@ HEIGHT=15
 ENTRY=0,0
 EXIT=19,14
 OUTPUT_FILE=maze.txt
-PERFECT=True
+PERFECT=False
+# optional
+SEED=42
 ```
 
 | key | value | rules |
 |---|---|---|
-| `WIDTH` | integer | greater than 0 |
-| `HEIGHT` | integer | greater than 0 |
+| `WIDTH` | integer | 1 - 100 |
+| `HEIGHT` | integer | 1 - 100 |
 | `ENTRY` | `x,y` | inside of the maze |
 | `EXIT` | `x,y` | inside of the maze, different from `ENTRY` |
 | `OUTPUT_FILE` | file name | not empty |
 | `PERFECT` | `True` or `False` | exactly this spelling |
+| `SEED` | integer | optional, 0 or greater |
 
-All six keys are required and each key can be used just once.
+All keys except `SEED` are required and each key can be used just once.
+Without `SEED` each start uses a random one, which is displayed below the maze.
+
+`ENTRY` and `EXIT` can't be part of the "42". An imperfect maze needs at least
+two loops, so a width or height of 1 and a size of 2 x 2 are not possible with
+`PERFECT=False`.
 
 The "42" needs a maze of at least 9 x 7 cells. Smaller mazes are generated
 without it.
@@ -134,6 +149,9 @@ This is known as **braiding**. It runs after phase one, just if `PERFECT=False`.
 
 Phase two just adds passages, so the maze stays connected. Two dead ends are
 left, because they are surrounded by the "42" on three sides.
+
+At the end the `MazeGenerator` counts the loops. Some very small mazes get just
+one, then it starts again with the next seed until there are at least two.
 
 ### Shortest path
 
@@ -169,55 +187,43 @@ returned. The signposts are stored in the `RelativeMazeMap` of the goal.
 The package `./maze` is independent from the rest of the project. It can be
 imported by any other project and needs nothing but the standard library.
 
-`TODO: update as soon as the class MazeGenerator and the package mazegen-* exist`
+`TODO: update as soon as the package mazegen-* exists`
 
 ### Generate a maze
 
 ```python
-import maze
 import maze.ui as ui
-from maze.construct import ConstructionWorker
+from maze.generate import MazeGenerator
 
 # custom parameters
-size = (20, 15)
-seed = 42
-perfect = False
-
-# prepare the maze: "42", frame, then close all the other walls
-dom = maze.Maze(size)
-dom.set_fourty_two()        # returns False if maze is too small
-dom.close_frame()
-for x in range(dom.width):
-    for y in range(dom.height):
-        dom.cells[x][y].close_mult_walls(15)
-
-# phase one: perfect maze
-worker = ConstructionWorker(dom=dom, position=(0, 0))
-worker.shuffle_on()
-worker.set_seed(seed)
-worker._add_current_position_to_work_stack()
-while (worker.process()):
-    pass
-
-# phase two: imperfect maze
-if (not perfect):
-    worker.init_tear_down()
-    while (worker.tear_down_perfection()):
-        pass
+generator = MazeGenerator(
+    size=(20, 15), entry=(0, 0), exit=(19, 14), perfect=False, seed=42
+)
+generator.generate()
 
 # display it
-dom.set_unvisit_all()
-cli = ui.CLIOutput(dom)
+cli = ui.CLIOutput(generator.dom)
 cli.set_style("greenred")
 cli.set_frame()
 print(cli.get_maze_output())
 ```
 
-The same size, seed and start position always lead to the same maze.
+The same size, seed and mode always lead to the same maze, no matter where entry
+and exit are. `.regenerate()` creates another maze with the next seed.
+Impossible parameters raise a `ValueError`.
+
+For an animation use `.steps()` instead of `.generate()`:
+
+```python
+for dom in generator.steps():
+    ...     # draw the maze and sleep
+```
 
 ### Access the structure
 
 ```python
+dom = generator.dom
+
 # one hexadecimal digit per cell, one line per row
 print(dom)
 
@@ -232,19 +238,11 @@ are closed.
 ### Access the solution
 
 ```python
-from maze.solve import PathFinder
-
-dom.set_start((0, 0))
-dom.set_goal((19, 14))
-dom.set_unvisit_all()
-
-finder = PathFinder(dom)
-print(finder.solve())       # for example "EESSW...", empty if there is no way
-print(cli.get_maze_output())    # the cells of the path are marked
+print(generator.path)       # for example "EESSW..."
 ```
 
-For an animation call `.search()` until it returns `False`, then
-`.init_walk()` once and `.walk()` until it returns `False`.
+The cells of the path are marked as visited. `generator.dom.set_unvisit_all()`
+hides the path, `generator.solve()` shows it again.
 
 ### Validate a config file
 
@@ -254,13 +252,15 @@ in this order, each one relies on the one before:
 ```python
 from base import MazeGenInputValidator as Validator
 
-name = "test_config.txt"
+name = "config.txt"
 if (
     Validator.validate_file(name)
     and Validator.validate_format(name)
     and Validator.validate_values(name)
 ):
     print(Validator.extract_param_dict(name))
+else:
+    print(Validator.error)      # the reason, for example "WIDTH is missing"
 ```
 
 ---
@@ -281,6 +281,7 @@ colours. Call `.set_frame()` after changing the style.
 
 | class | job |
 |---|---|
+| `MazeGenerator` | orchestrates the classes below to generate and solve a maze |
 | `Maze` | holds the cells, opens and closes walls on both sides |
 | `RegularCell`, `FourtyTwoCell` | one cell, stores its walls as four bits |
 | `MazeRunner` | moves inside of the maze, can't walk through walls |
@@ -297,13 +298,16 @@ colours. Call `.set_frame()` after changing the style.
 ```
 a_maze_ing/
 ├── README.md
+├── a_maze_ing.py           main program
+├── config.txt              default config file
 ├── base.py                 config file validator
 ├── test_config.txt         example for a config file
-├── test0.py ... test6.py
+├── test0.py ... test7.py
 └── maze/
     ├── base.py, obj.py     Maze
     ├── cells/              RegularCell, FourtyTwoCell
     ├── construct/          ConstructionWorker, Foreman
+    ├── generate/           MazeGenerator
     ├── map/                RelativeMazeMap, MazeMap
     ├── move/               MazeRunner
     ├── solve/              PathFinder
@@ -378,6 +382,7 @@ After that we used Claude (Anthropic) for the following tasks:
 | brainstorming | imperfect maze | explained and compared strategies in pseudocode |
 | implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `test5.py` | wrote the code and the tests |
 | shortest path | `PathFinder`, `test6.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
+| main program | `a_maze_ing.py`, `config.txt`, `MazeGenerator`, error messages in `base.py`, `test7.py` | suggested the structure in pseudocode, wrote the code and the tests |
 | documentation | `README.md`, commit messages | wrote drafts |
 
 The design of the imperfect maze was developed together. These ideas were ours:

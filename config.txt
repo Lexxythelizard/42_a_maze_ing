@@ -1,0 +1,19 @@
+# default config for a_maze_ing.py
+
+# size of the maze in cells (1 - 100)
+WIDTH=20
+HEIGHT=15
+
+# coords are x,y and start at 0,0 (upper left corner)
+ENTRY=0,0
+EXIT=19,14
+
+OUTPUT_FILE=maze.txt
+
+# True: exactly one way between two cells
+# False: loops and no dead ends, except the two inside of the "42"
+PERFECT=False
+
+# optional: same size and same seed --> same maze
+# without SEED each start leads to another maze
+SEED=42
