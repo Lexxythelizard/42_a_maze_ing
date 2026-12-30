@@ -49,14 +49,16 @@ def run_main(*args: str) -> subprocess.CompletedProcess[str]:
 
     """
     starts the main program like a user would do it
+    but in a temporary folder, so the output file doesn't stay here
     """
 
-    return (
-        subprocess.run(
-            [sys.executable, "a_maze_ing.py", *args],
-            capture_output=True, text=True
+    with tempfile.TemporaryDirectory() as folder:
+        return (
+            subprocess.run(
+                [sys.executable, os.path.abspath("a_maze_ing.py"), *args],
+                capture_output=True, text=True, cwd=folder
+            )
         )
-    )
 
 
 def run_config(content: str) -> subprocess.CompletedProcess[str]:
@@ -118,7 +120,7 @@ def test_files() -> None:
     assert_error(run_main(), "usage")
     assert_error(run_main("config.txt", "config.txt"), "usage")
     assert_error(run_main("no_such_file.txt"), "No such file")
-    assert_error(run_main("maze"), "Is a directory")
+    assert_error(run_main(os.path.abspath("maze")), "Is a directory")
     with tempfile.NamedTemporaryFile() as f:
         f.write(b"\xff\xfe\x00\x81")
         f.flush()
@@ -134,10 +136,11 @@ def test_valid() -> None:
     print("test valid config files :\t\t", end='')
 
     # default config: same seed, same output
-    first = run_main("config.txt")
+    config = os.path.abspath("config.txt")
+    first = run_main(config)
     assert (first.returncode == 0 and first.stderr == '')
     assert ("seed: 42 " in first.stdout)
-    assert (run_main("config.txt").stdout == first.stdout)
+    assert (run_main(config).stdout == first.stdout)
 
     # comments, blank lines and no SEED
     params = {k: v for k, v in VALID.items() if k != "SEED"}

@@ -29,7 +29,7 @@ The project is still under construction:
 - [x] config file validator
 - [x] main program `a_maze_ing.py` and default config file
 - [x] shortest path from entry to exit
-- [ ] output file
+- [x] output file
 - [ ] interactive menu (new maze, show / hide path, change colours)
 - [ ] `Makefile`, `LICENSE.md` and the pip package `mazegen-*`
 
@@ -48,8 +48,8 @@ The project is still under construction:
 python3 a_maze_ing.py config.txt
 ```
 
-The only argument is the name of the config file. The maze gets displayed with
-its shortest path. If something is wrong, the program prints one line with the
+The only argument is the name of the config file. The maze gets written to
+the [output file](#output-file) and displayed with its shortest path. If something is wrong, the program prints one line with the
 reason and stops with exit code 1.
 
 `TODO: add the commands of the Makefile as soon as it exists`
@@ -57,7 +57,7 @@ reason and stops with exit code 1.
 ### Tests
 
 ```bash
-for i in 0 1 2 3 4 5 6 7; do python3 test$i.py; done
+for i in 0 1 2 3 4 5 6 7 8; do python3 test$i.py; done
 ```
 
 | file | tests |
@@ -70,6 +70,7 @@ for i in 0 1 2 3 4 5 6 7; do python3 test$i.py; done
 | `test5.py` | imperfect maze and `Foreman` |
 | `test6.py` | shortest path |
 | `test7.py` | main program, config files and `MazeGenerator` |
+| `test8.py` | output file |
 
 ### Check the code
 
@@ -106,7 +107,7 @@ SEED=42
 | `HEIGHT` | integer | 1 - 100 |
 | `ENTRY` | `x,y` | inside of the maze |
 | `EXIT` | `x,y` | inside of the maze, different from `ENTRY` |
-| `OUTPUT_FILE` | file name | not empty |
+| `OUTPUT_FILE` | file name | not empty, not the config file itself |
 | `PERFECT` | `True` or `False` | exactly this spelling |
 | `SEED` | integer | optional, 0 or greater |
 
@@ -119,6 +120,30 @@ two loops, so a width or height of 1 and a size of 2 x 2 are not possible with
 
 The "42" needs a maze of at least 9 x 7 cells. Smaller mazes are generated
 without it.
+
+---
+
+## Output file
+
+The maze is written to `OUTPUT_FILE`. An existing file gets replaced.
+
+```
+9553
+a952
+8692
+c546
+
+0,0
+3,3
+SSSEEE
+```
+
+1. The maze: one hexadecimal digit per cell, one line per row. A set bit means
+   the wall is closed: north = 1, east = 2, south = 4, west = 8.
+2. A blank line.
+3. The entry, the exit and the shortest path out of `N`, `E`, `S`, `W`.
+
+Each line ends with a newline.
 
 ---
 
@@ -302,7 +327,7 @@ a_maze_ing/
 ├── config.txt              default config file
 ├── base.py                 config file validator
 ├── test_config.txt         example for a config file
-├── test0.py ... test7.py
+├── test0.py ... test8.py
 └── maze/
     ├── base.py, obj.py     Maze
     ├── cells/              RegularCell, FourtyTwoCell
@@ -383,6 +408,7 @@ After that we used Claude (Anthropic) for the following tasks:
 | implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `test5.py` | wrote the code and the tests |
 | shortest path | `PathFinder`, `test6.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
 | main program | `a_maze_ing.py`, `config.txt`, `MazeGenerator`, error messages in `base.py`, `test7.py` | suggested the structure in pseudocode, wrote the code and the tests |
+| output file | `guard_output_file()`, `format_output()`, `write_output()`, `test8.py` | wrote the code and the tests, the idea to insert `str(maze)` into a template was ours |
 | documentation | `README.md`, commit messages | wrote drafts |
 
 The design of the imperfect maze was developed together. These ideas were ours:

@@ -1,13 +1,15 @@
 #!/usr/bin/python3
 
 """
-Main program: reads a config file, generates a maze and displays it.
+Main program: reads a config file, generates a maze, writes it to the
+output file and displays it.
 
     python3 a_maze_ing.py config.txt
 """
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
+import os
 import random
 import sys
 import typing
@@ -34,7 +36,12 @@ class StringContainer:
     error = "Error: %s"
     ft_err = "maze is too small for the 42 pattern (needs at least 9 x 7)"
     stats = "size: %d x %d    seed: %d    %s    shortest path: %d steps"
+    overwrite_err = "OUTPUT_FILE is the config file itself, got '%s'"
     goodbye = "\nbye :)"
+
+    # maze, blank line, entry, exit, shortest path
+    # each line has to end with a newline, even the last one
+    output = "%s\n\n%d,%d\n%d,%d\n%s\n"
 
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
@@ -47,6 +54,23 @@ def print_error(message: object) -> None:
     """
 
     print(StringContainer.error % message, file=sys.stderr)
+
+
+def guard_output_file(config_file: str, output_file: str) -> None:
+
+    """
+    raises ValueError if writing the output would destroy the config file
+
+    Comparing the names is not enough: "config.txt" and "./config.txt" or
+    a link are different names for the same file. os.path.samefile() knows
+    that, but needs two existing files.
+    """
+
+    if (
+        os.path.exists(output_file)
+        and os.path.samefile(config_file, output_file)
+    ):
+        raise ValueError(StringContainer.overwrite_err % output_file)
 
 
 def load_config(filename: str) -> dict[str, typing.Any]:
@@ -73,6 +97,7 @@ def load_config(filename: str) -> dict[str, typing.Any]:
         )
 
     params = MazeGenInputValidator.extract_param_dict(filename)
+    guard_output_file(filename, params["OUTPUT_FILE"])
     if ("SEED" not in params):
         params["SEED"] = random.randrange(Settings.random_seeds)
     return (params)
@@ -94,6 +119,47 @@ def create_generator(params: dict[str, typing.Any]) -> MazeGenerator:
             seed=params["SEED"]
         )
     )
+
+
+def format_output(generator: MazeGenerator) -> str:
+
+    """
+    returns the content of the output file as the subject asks for it:
+
+        9515...     one hexadecimal digit per cell, one line per row
+        ac2a...
+                    blank line
+        0,0         entry
+        19,14       exit
+        EESSW...    shortest path
+
+    str(dom) already is the first part, just without the last newline
+    """
+
+    return (
+        StringContainer.output % (
+            generator.dom,
+            *generator.dom.start,
+            *generator.dom.goal,
+            generator.path
+        )
+    )
+
+
+def write_output(generator: MazeGenerator, filename: str) -> None:
+
+    """
+    writes the current maze to the output file
+    an existing file gets replaced, so it always contains just one maze
+
+    raises OSError if it is not possible to write the file
+
+    NOTE:
+    call .generate() first, otherwise there is no entry, exit and path
+    """
+
+    with open(filename, 'w') as f:
+        f.write(format_output(generator))
 
 
 def display(generator: MazeGenerator) -> None:
@@ -121,7 +187,7 @@ def display(generator: MazeGenerator) -> None:
 def run(filename: str) -> None:
 
     """
-    the whole program in the right order: load, generate, display
+    the whole program in the right order: load, generate, write, display
     """
 
     params: dict[str, typing.Any]
@@ -135,9 +201,10 @@ def run(filename: str) -> None:
     if (not generator.has_fourty_two):
         print_error(StringContainer.ft_err)
 
-    # TODO: write generator.dom and generator.path to params["OUTPUT_FILE"]
+    write_output(generator, params["OUTPUT_FILE"])
     display(generator)
-    # TODO: interactive menu (.regenerate(), show / hide path, colours)
+    # TODO: interactive menu (.regenerate() + write_output(),
+    #       show / hide path, colours)
 
 
 def main() -> int:
