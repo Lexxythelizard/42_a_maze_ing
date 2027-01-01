@@ -11,6 +11,11 @@ import maze.cells as cell
 
 
 def test_maze_init() -> None:
+
+    """
+    a new maze has the right width and height
+    """
+
     test: maze.Maze
 
     print("test maze init :\t\t\t\t", end='')
@@ -24,6 +29,11 @@ def test_maze_init() -> None:
 
 
 def test_maze_dimensions() -> None:
+
+    """
+    width and height don't get mixed up if they are different
+    """
+
     test: maze.Maze
 
     print("test maze dimensions :\t\t\t\t", end='')
@@ -38,6 +48,11 @@ def test_maze_dimensions() -> None:
 
 
 def test_maze_cell_access() -> None:
+
+    """
+    ._get_cell() returns the cell which is stored in the grid at x, y
+    """
+
     test: maze.Maze
 
     print("test maze cell access :\t\t\t\t", end='')
@@ -54,6 +69,11 @@ def test_maze_cell_access() -> None:
 
 
 def test_maze_cell_state() -> None:
+
+    """
+    visiting a cell and closing a wall don't influence each other
+    """
+
     test: maze.Maze
 
     print("test maze cell state :\t\t\t\t", end='')
@@ -72,6 +92,11 @@ def test_maze_cell_state() -> None:
 
 
 def test_maze_str() -> None:
+
+    """
+    str(maze) contains one hexadecimal digit per cell, one line per row
+    """
+
     test: maze.Maze
 
     print("test maze str :\t\t\t\t\t", end='')
@@ -93,6 +118,10 @@ def test_maze_str() -> None:
 
 
 def test_maze_frame() -> None:
+
+    """
+    .close_frame() closes the outer walls and nobody can open them again
+    """
 
     test: maze.Maze
 
@@ -117,6 +146,10 @@ def test_maze_frame() -> None:
 
 def test_opposite_direction() -> None:
 
+    """
+    each valid direction has an opposite one, everything else leads to 0
+    """
+
     test: maze.Maze
 
     print("test opposite_direction :\t\t\t", end='')
@@ -139,6 +172,11 @@ def test_opposite_direction() -> None:
 
 
 def test_maze_open_default_setting() -> None:
+
+    """
+    .open_wall() also opens the matching wall of the neighbour
+    if one of them is constant, both stay as they are
+    """
 
     test: maze.Maze
 
@@ -178,6 +216,10 @@ def test_maze_open_default_setting() -> None:
 
 def test_maze_close_default_setting() -> None:
 
+    """
+    .close_wall() also closes the matching wall of the neighbour
+    """
+
     test: maze.Maze
 
     print("test maze_close_wall no semipermeable :\t\t", end='')
@@ -214,6 +256,10 @@ def test_maze_close_default_setting() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_maze_init()

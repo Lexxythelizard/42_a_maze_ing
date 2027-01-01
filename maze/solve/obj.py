@@ -123,14 +123,29 @@ class PathFinder(MazeRunner):
 
     @property
     def signs(self) -> RelativeMazeMap:
+
+        """
+        returns the notebook: one signpost for each cell
+        """
+
         return (self.__signs)
 
     @property
     def queue(self) -> deque[tuple[int, int]]:
+
+        """
+        returns the discovered cells which are waiting for being explored
+        """
+
         return (self.__queue)
 
     @property
     def path(self) -> str:
+
+        """
+        returns the steps he walked so far, e.g. "EESSW"
+        """
+
         return (self.__path)
 
     def search(self) -> bool:

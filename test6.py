@@ -121,6 +121,10 @@ def get_distance(
 
 def test_steps() -> None:
 
+    """
+    checks the signposts and the path after each single step
+    """
+
     dom: maze.Maze
     test: PathFinder
 
@@ -161,6 +165,10 @@ def test_steps() -> None:
 
 
 def test_no_way() -> None:
+
+    """
+    start or goal is missing, behind a wall or a 42 cell
+    """
 
     dom: maze.Maze
 
@@ -203,6 +211,10 @@ def test_no_way() -> None:
 
 def test_subject() -> None:
 
+    """
+    solves the example maze of the subject, its shortest path has 33 steps
+    """
+
     dom: maze.Maze
     path: str
 
@@ -221,6 +233,11 @@ def test_subject() -> None:
 
 
 def test_shortest() -> None:
+
+    """
+    compares the length of the path with another algorithm
+    the walls don't change and just the cells of the path are visited
+    """
 
     dom: BlueprintMaze
     start: tuple[int, int]
@@ -265,6 +282,10 @@ def test_shortest() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_steps()

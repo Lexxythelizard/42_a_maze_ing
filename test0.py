@@ -11,6 +11,10 @@ import maze.cells as cell
 
 def test_single_42() -> None:
 
+    """
+    opens and closes single walls of a 42 cell: no changes while it is locked
+    """
+
     test: cell.FourtyTwoCell
     test = cell.FourtyTwoCell()
     print("test 42cell single wall :\t\t\t", end='')
@@ -49,6 +53,10 @@ def test_single_42() -> None:
 
 def test_multiple_42() -> None:
 
+    """
+    opens and closes several walls of a 42 cell at once, as list and integer
+    """
+
     test: cell.FourtyTwoCell
     test = cell.FourtyTwoCell()
     print("test 42cell multiple walls / arguments :\t", end='')
@@ -86,6 +94,11 @@ def test_multiple_42() -> None:
 
 
 def test_single_regular() -> None:
+
+    """
+    opens and closes single walls of a regular cell: if it is locked, walls
+    can still be closed, but the constant ones can't be opened
+    """
 
     test: cell.RegularCell
     test = cell.RegularCell()
@@ -129,6 +142,10 @@ def test_single_regular() -> None:
 
 
 def test_multiple_regular() -> None:
+
+    """
+    opens and closes several walls of a regular cell at once
+    """
 
     test: cell.RegularCell
     test = cell.RegularCell()
@@ -174,6 +191,10 @@ def test_multiple_regular() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_single_42()

@@ -40,6 +40,10 @@ def carve_perfect(size: tuple[int, int], seed: int) -> ConstructionWorker:
 
 def tear_down(worker: ConstructionWorker) -> None:
 
+    """
+    runs the whole phase two: makes an imperfect maze out of a perfect one
+    """
+
     assert (worker.init_tear_down() is True)
     while (worker.tear_down_perfection()):
         pass
@@ -103,6 +107,10 @@ def count_reachable(dom: BlueprintMaze) -> int:
 
 def test_count_exits() -> None:
 
+    """
+    counts the open walls of a cell while they get closed one by one
+    """
+
     dom: maze.Maze
     test: ConstructionWorker
 
@@ -152,6 +160,10 @@ def test_foreman_is_3x3() -> None:
 
 def test_foreman_touches_3x3() -> None:
 
+    """
+    each cell of an open 3x3 area touches it, all the other ones don't
+    """
+
     dom: maze.Maze
     test: Foreman
 
@@ -179,6 +191,10 @@ def test_foreman_touches_3x3() -> None:
 
 
 def test_tear_down_avoids_3x3() -> None:
+
+    """
+    the worker never creates a 3x3 cave, he rather keeps a dead end
+    """
 
     dom: maze.Maze
     test: ConstructionWorker
@@ -213,6 +229,10 @@ def test_tear_down_avoids_3x3() -> None:
 
 def test_tear_down_order() -> None:
 
+    """
+    phase two refuses to start before phase one is done
+    """
+
     dom: maze.Maze
     test: ConstructionWorker
 
@@ -229,6 +249,12 @@ def test_tear_down_order() -> None:
 
 
 def test_tear_down_perfection() -> None:
+
+    """
+    checks the rules for imperfect mazes with different sizes and seeds:
+    no dead ends except the two inside of the 42, at least two loops,
+    no 3x3 caves, everything is reachable, corners and center are free
+    """
 
     worker: ConstructionWorker
     exits: list[int]
@@ -261,6 +287,10 @@ def test_tear_down_perfection() -> None:
 
 def test_tear_down_seed() -> None:
 
+    """
+    same seed, same maze, another seed leads to another maze
+    """
+
     mazes: list[str]
     worker: ConstructionWorker
 
@@ -281,6 +311,10 @@ def test_tear_down_seed() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_count_exits()

@@ -14,6 +14,10 @@ from maze.map.obj import MazeMap as Map
 
 def test_relative_map() -> None:
 
+    """
+    a new map just knows its own cell, .init_42() adds the 42 cells
+    """
+
     test: Relative
     dom: maze.Maze
 
@@ -47,6 +51,10 @@ def test_relative_map() -> None:
 
 
 def test_relative_get_neighbours() -> None:
+
+    """
+    .get_neighbours() returns all of them or just the ones without a wall
+    """
 
     test: Relative
     ctrl_1: dict[tuple[int, int], cell.Cell]
@@ -82,6 +90,10 @@ def test_relative_get_neighbours() -> None:
 
 
 def test_set_cell() -> None:
+
+    """
+    .set_map_cell() accepts valid keys and raises ValueError for the others
+    """
 
     test: Relative
     ctrl_1: str
@@ -122,6 +134,10 @@ def test_set_cell() -> None:
 
 
 def test_meta_map() -> None:
+
+    """
+    MazeMap contains one relative map per cell and passes the calls to it
+    """
 
     test: Map
     ctrl_1: dict[tuple[int, int], cell.Cell]
@@ -171,6 +187,10 @@ def test_meta_map() -> None:
 
 def test_set_relative_map_cell() -> None:
 
+    """
+    changing one relative map doesn't change the other ones
+    """
+
     test: Map
     dom: maze.Maze
 
@@ -195,6 +215,10 @@ def test_set_relative_map_cell() -> None:
 
 def test_get_neighbour_by_direction() -> None:
 
+    """
+    returns a list with one coord, empty if it is outside of the maze
+    """
+
     dom: maze.Maze
 
     dom = maze.Maze((4, 4))
@@ -208,51 +232,51 @@ def test_get_neighbour_by_direction() -> None:
         coord_map=(1, 1), coord_cell=(2, 2), key=4
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((1, 1), dom, 'north') ==
+        dom.get_neighbour_by_direction((1, 1), dom, 'north') ==
         [(1, 0)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((1, 1), dom, 'south') ==
+        dom.get_neighbour_by_direction((1, 1), dom, 'south') ==
         [(1, 2)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((1, 1), dom, 'east') ==
+        dom.get_neighbour_by_direction((1, 1), dom, 'east') ==
         [(2, 1)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((1, 1), dom, 'west') ==
+        dom.get_neighbour_by_direction((1, 1), dom, 'west') ==
         [(0, 1)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 3), dom, 'north') ==
+        dom.get_neighbour_by_direction((3, 3), dom, 'north') ==
         [(3, 2)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 3), dom, 'south') ==
+        dom.get_neighbour_by_direction((3, 3), dom, 'south') ==
         []
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 3), dom, 'west') ==
+        dom.get_neighbour_by_direction((3, 3), dom, 'west') ==
         [(2, 3)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 3), dom, 'east') ==
+        dom.get_neighbour_by_direction((3, 3), dom, 'east') ==
         []
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 0), dom, 'west') ==
+        dom.get_neighbour_by_direction((3, 0), dom, 'west') ==
         [(2, 0)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 0), dom, 'east') ==
+        dom.get_neighbour_by_direction((3, 0), dom, 'east') ==
         []
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 0), dom, 'south') ==
+        dom.get_neighbour_by_direction((3, 0), dom, 'south') ==
         [(3, 1)]
     )
     assert (
-        test.map[(0, 0)].get_neighbour_by_direction((3, 0), dom, 'north') ==
+        dom.get_neighbour_by_direction((3, 0), dom, 'north') ==
         []
     )
 
@@ -267,6 +291,10 @@ def test_get_neighbour_by_direction() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_relative_map()

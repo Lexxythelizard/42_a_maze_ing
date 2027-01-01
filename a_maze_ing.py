@@ -23,6 +23,10 @@ from maze.ui import Menu
 
 class Settings:
 
+    """
+    contains the values to play with
+    """
+
     # if there is no SEED in the config file: 0 - 999999
     random_seeds = 1000000
 
@@ -31,6 +35,10 @@ class Settings:
 
 
 class StringContainer:
+
+    """
+    contains all the texts of the main program
+    """
 
     usage = "usage: python3 a_maze_ing.py <config file>"
     error = "Error: %s"

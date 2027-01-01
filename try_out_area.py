@@ -13,10 +13,18 @@ from maze.values.constants import Directions
 
 class Settings:
 
+    """
+    contains the name which is displayed in the beginning
+    """
+
     programmers_name = "[programmers name]"
 
 
 class StringContainer:
+
+    """
+    contains all the texts of this script
+    """
 
     motivation = "  Hi %s,\n\tGirl, You can do I.T. :)"
 
@@ -31,6 +39,11 @@ class StringContainer:
 
 
 def motivation() -> None:
+
+    """
+    prints a friendly greeting
+    """
+
     print(StringContainer.motivation % Settings.programmers_name)
 
 
@@ -42,6 +55,11 @@ def motivation() -> None:
 
 
 def main() -> None:
+
+    """
+    shows step by step how to work with Maze, CLIOutput, MazeRunner and
+    MazeMap, the comments explain what happens
+    """
 
     main_obj: maze.Maze
     cli_obj: ui.CLIOutput

@@ -14,6 +14,11 @@ import abc
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
     size_err = "Error: Size (width, height) must be greater than 0"
     size_err += ", got (%d, %d)"
@@ -32,7 +37,8 @@ class StringContainer:
 class BlueprintMazeGen(abc.ABC):
 
     """
-    Maze Blueprint
+    First draft of a maze generator, not used by the program.
+    Its job is done by MazeGenerator in ./maze/generate
     """
 
     __width: int
@@ -44,6 +50,11 @@ class BlueprintMazeGen(abc.ABC):
 
     @property
     def is_perfect(self) -> bool:
+
+        """
+        returns True if there should be exactly one way between two cells
+        """
+
         return (self.__is_perfect)
 
     def __init__(
@@ -57,7 +68,7 @@ class BlueprintMazeGen(abc.ABC):
     ) -> None:
 
         """
-        DOC
+        just stores the parameters of the config file, doesn't check them
         """
 
         # TODO: implement guard
@@ -71,13 +82,19 @@ class BlueprintMazeGen(abc.ABC):
         self.__seed = 42
 
     def validate(self) -> bool:
+
+        """
+        not implemented, always raises NotImplementedError
+        """
+
         raise NotImplementedError(".validate not implemented yet")
         return True
 
     def ingest(self, inputfile_name: str) -> None:
 
         """
-        DOC
+        not implemented, just checks the type of the filename
+        raises TypeError if it is not a string
         """
 
         # lines: list[str]

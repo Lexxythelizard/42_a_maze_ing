@@ -90,6 +90,10 @@ def check_output(
 
 def test_format() -> None:
 
+    """
+    checks the format with different sizes, modes and seeds
+    """
+
     generator: MazeGenerator
 
     print("test format of the output :\t\t", end='')
@@ -107,6 +111,10 @@ def test_format() -> None:
 
 
 def test_file() -> None:
+
+    """
+    an old file gets replaced, the same seed leads to the same file
+    """
 
     print("test output file :\t\t\t", end='')
 
@@ -129,6 +137,11 @@ def test_file() -> None:
 
 
 def test_errors() -> None:
+
+    """
+    config file and python files survive, other problems with the file
+    lead to one clear line
+    """
 
     print("test impossible output files :\t\t", end='')
 
@@ -172,6 +185,10 @@ def test_errors() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_format()

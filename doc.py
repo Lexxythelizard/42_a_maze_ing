@@ -15,10 +15,18 @@ from maze import Maze
 
 class Settings:
 
+    """
+    contains the name which is displayed above the menu
+    """
+
     programmers_name = "[programmers name]"
 
 
 class StringContainer:
+
+    """
+    contains all the texts of this script
+    """
 
     motivation = "  Hi %s,\n\tGirl, You can do I.T. :)"
 
@@ -38,6 +46,10 @@ class StringContainer:
 
 
 class DocContainer:
+
+    """
+    connects each input of the menu with the class it belongs to
+    """
 
     docs = {
         "42cell": FourtyTwoCell,
@@ -66,6 +78,11 @@ class DocContainer:
 
 
 def motivation() -> None:
+
+    """
+    prints a friendly greeting
+    """
+
     print(StringContainer.motivation % Settings.programmers_name)
 
 
@@ -77,6 +94,11 @@ def motivation() -> None:
 
 
 def main() -> None:
+
+    """
+    displays the menu and the documentation of the selected class
+    again and again until the user enters 'x'
+    """
 
     print("\n------------------------------------\n")
 

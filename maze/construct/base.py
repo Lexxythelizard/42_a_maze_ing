@@ -17,7 +17,15 @@ import typing
 class MazeDrill(abc.ABC):
 
     """
-    DOCSTRING
+    MazeDrill is a tool for carving passages through the walls of a maze.
+
+    It is not intended to be used on its own: it knows how to carve, but
+    it can't move. So it has to be combined with somebody who can, like
+    ConstructionWorker does it with MazeRunner.
+    All the abstract methods below are provided by MazeRunner.
+
+        .carve_passage_*()  just opens the wall
+        .traverse_*()       opens the wall and moves through it
     """
 
     # dom: maze.BlueprintMaze
@@ -26,51 +34,111 @@ class MazeDrill(abc.ABC):
     @property
     @abc.abstractmethod
     def dom(self) -> maze.BlueprintMaze:
+
+        """
+        Blueprint: returns the related Maze instance
+        """
+
         pass
 
     @property
     @abc.abstractmethod
     def position(self) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the current position (x, y)
+        """
+
         pass
 
     @abc.abstractmethod
     def move_east(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the east
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_south(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the south
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_west(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the west
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_north(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the north
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move(self, direction: typing.Any) -> bool:
+
+        """
+        Blueprint: moves one cell into the direction
+        returns True if success, else returns False
+        """
+
         pass
 
     @staticmethod
     @abc.abstractmethod
     def get_neighbour_coord_east(coord: tuple[int, int]) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord to the east, even if it doesn't exist
+        """
+
         pass
 
     @staticmethod
     @abc.abstractmethod
     def get_neighbour_coord_south(coord: tuple[int, int]) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord to the south, even if it doesn't exist
+        """
+
         pass
 
     @staticmethod
     @abc.abstractmethod
     def get_neighbour_coord_west(coord: tuple[int, int]) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord to the west, even if it doesn't exist
+        """
+
         pass
 
     @staticmethod
     @abc.abstractmethod
     def get_neighbour_coord_north(coord: tuple[int, int]) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord to the north, even if it doesn't exist
+        """
+
         pass
 
     @staticmethod
@@ -78,6 +146,12 @@ class MazeDrill(abc.ABC):
     def get_neighbour_coord(
         coord: tuple[int, int], direction: typing.Any
     ) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord in this direction
+        even if it doesn't exist
+        """
+
         pass
 
     def carve_passage_east(self) -> bool:

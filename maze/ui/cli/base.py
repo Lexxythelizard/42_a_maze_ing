@@ -16,6 +16,11 @@ from maze.ui.cli.styles.base import MetaStyleProto
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
     size_err = "Error: Size (width, height) must be greater than 0"
     size_err += ", got (%d, %d)"
@@ -34,16 +39,16 @@ class StringContainer:
 class CLIContainer:
 
     """
-    DOCSTRING
+    contains everything a wall is made of: its characters and colors
 
-    sniggle...
-
-    ...valid colors:
+    valid colors:
 
         - red
         - green
         - blue
         - yellow
+
+    'reset' is not a color, it switches back to the default of the terminal
     """
 
     colors = {
@@ -181,8 +186,7 @@ class FrameInterface(abc.ABC):
     utility class for MazeInterface
 
     Cells could be colored or blank (default setting)
-    depends on function passed as argument
-        --> under construction
+    regular cells and 42 cells have their own color
     specifier in the middle of each cell is always blank and
     made to be assinged/replaced or colored in a second step.
 
@@ -211,8 +215,9 @@ class FrameInterface(abc.ABC):
         concatinates output of .cell_interface.get_cell_top()
         separated by space; line ended with newline
 
-        param function:
-            ...under construction
+        params re_color, ft_color:
+            names of the colors for regular cells and 42 cells,
+            blank if empty
         """
 
         line: str
@@ -238,8 +243,9 @@ class FrameInterface(abc.ABC):
         concatinates output of .cell_interface.get_cell_middle()
         separated by space; line ended with newline
 
-        param function:
-            ...under construction
+        params re_color, ft_color:
+            names of the colors for regular cells and 42 cells,
+            blank if empty
         """
 
         line: str
@@ -264,8 +270,9 @@ class FrameInterface(abc.ABC):
         concatinates output of .cell_interface.get_cell_bottom()
         separated by space; line ended with newline if not last row
 
-        param function:
-            ...under construction
+        params re_color, ft_color:
+            names of the colors for regular cells and 42 cells,
+            blank if empty
         """
 
         line: str
@@ -289,8 +296,7 @@ class FrameInterface(abc.ABC):
         specifiers are always blank
 
         param color:
-        ... under construction
-        ... depends on function in .get_row_*()
+            name of the color for all cells, blank if empty
         """
 
         frame: str
@@ -313,12 +319,11 @@ class FrameInterface(abc.ABC):
     def get_frame(cls, maze: Maze, re_color: str, ft_color: str) -> str:
 
         """
-        gets a uni-colored frame - blank by default
+        gets a frame with one color for regular cells and one for 42 cells
         specifiers are always blank
 
-        param color:
-        ... under construction
-        ... depends on function in .get_row_*()
+        params re_color, ft_color:
+            names of the colors, blank if empty
         """
 
         frame: str
@@ -526,6 +531,14 @@ class MazeInterface(abc.ABC):
         dom: Maze,
     ) -> None:
 
+        """
+        creates an output for this maze with the style 'default'
+        the frame is empty until .set_frame() was called
+
+        param dom:
+            the related Maze instance
+        """
+
         # TODO: Implementguard dom
         self.__dom = dom
         self.__frame = ''
@@ -533,30 +546,65 @@ class MazeInterface(abc.ABC):
 
     @property
     def dom(self) -> Maze:
+
+        """
+        returns the related Maze instance
+        """
+
         return (self.__dom)
 
     @property
     def frame_interface(self) -> type[FrameInterface]:
+
+        """
+        returns the class which draws the frame, see .set_compact()
+        """
+
         return (self.__frame_interface)
 
     @property
     def frame(self) -> str:
+
+        """
+        returns the walls as string with a specifier (%s) for each cell
+        """
+
         return (self.__frame)
 
     @property
     def width(self) -> int:
+
+        """
+        returns the width of the related maze
+        """
+
         return (self.__dom.width)
 
     @property
     def height(self) -> int:
+
+        """
+        returns the height of the related maze
+        """
+
         return (self.__dom.height)
 
     @property
     def size(self) -> tuple[int, int]:
+
+        """
+        returns the size of the related maze (width, height)
+        """
+
         return (self.__dom.width, self.__dom.height)
 
     @property
     def settings(self) -> MetaStyleProto:
+
+        """
+        returns the selected style: .settings.wall and .settings.cell
+        """
+
         return (self.__settings)
 
     def set_frame_blank(self) -> None:

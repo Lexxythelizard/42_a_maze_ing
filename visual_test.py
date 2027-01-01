@@ -29,6 +29,10 @@ from test5 import carve_perfect, count_loops, get_exits
 
 class Settings:
 
+    """
+    contains the values to play with
+    """
+
     max_size = 100
     delay = 0.15
     analyzer = "maze_analyzer.py"
@@ -37,6 +41,10 @@ class Settings:
 
 class Symbols:
 
+    """
+    contains the symbols for the middle of a cell
+    """
+
     empty = ' '
     fourty_two = 'X'
     dead_end = 'D'
@@ -44,6 +52,10 @@ class Symbols:
 
 
 class StringContainer:
+
+    """
+    contains the legend and the menu
+    """
 
     legend = "  X: 42 cell    D: dead end    O: worker"
     menu = """
@@ -81,6 +93,10 @@ class VisualTest:
         self, size: tuple[int, int], seed: int, perfect: bool, compact: bool
     ) -> None:
 
+        """
+        stores the settings and generates the first maze
+        """
+
         self.size = size
         self.seed = seed
         self.perfect = perfect
@@ -91,6 +107,11 @@ class VisualTest:
 
     @property
     def dom(self) -> BlueprintMaze:
+
+        """
+        returns the current maze
+        """
+
         return (self.worker.dom)
 
     # ------------------------- generate -------------------------
@@ -190,6 +211,11 @@ class VisualTest:
 
     def draw(self, show_worker: bool = False) -> None:
 
+        """
+        clears the screen and draws the maze with its legend
+        if show_worker is True, the position of the worker is marked
+        """
+
         symbols: list[str]
 
         symbols = self.get_symbols(show_worker)
@@ -201,6 +227,11 @@ class VisualTest:
         print(StringContainer.legend)
 
     def print_stats(self) -> None:
+
+        """
+        prints settings, dead ends, loops and 3x3 caves of the current maze
+        and the message, if there is one
+        """
 
         exits: list[int]
         needed: int
@@ -256,12 +287,21 @@ class VisualTest:
 
     def choose_seed(self) -> None:
 
+        """
+        asks the user for a seed, keeps the old one if it is invalid
+        """
+
         try:
             self.seed = int(input("  seed: "))
         except ValueError:
             self.message = "  seed has to be an integer"
 
     def choose_size(self) -> None:
+
+        """
+        asks the user for width and height, keeps the old size if one of them
+        is invalid
+        """
 
         width: int
         height: int
@@ -311,6 +351,10 @@ class VisualTest:
 
     def run(self) -> None:
 
+        """
+        draws the maze and executes the choices until the user quits
+        """
+
         running: bool
 
         running = True
@@ -325,12 +369,21 @@ class VisualTest:
 
 
 def is_valid_size(width: int, height: int) -> bool:
+
+    """
+    returns True if both are between 1 and Settings.max_size
+    """
+
     return (
         1 <= width <= Settings.max_size and 1 <= height <= Settings.max_size
     )
 
 
 def main() -> None:
+
+    """
+    reads the arguments and starts the menu
+    """
 
     parser: argparse.ArgumentParser
 

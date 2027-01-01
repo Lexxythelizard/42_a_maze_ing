@@ -14,6 +14,11 @@ import maze.cells as cell
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
     size_err = "Error: Size (width, height) must be greater than 0"
     size_err += ", got (%d, %d)"
@@ -44,6 +49,17 @@ class BlueprintMaze(abc.ABC):
         size: tuple[int, int],
     ) -> None:
 
+        """
+        checks the size and creates the cells
+        start and goal are not set here, this is the job of the child class
+
+        param size:
+            (width, height), number of cells on the x axis and on the y axis
+
+        raises TypeError if size is not a tuple of two integers
+        raises ValueError if width or height is not greater than 0
+        """
+
         width: int
         height: int
 
@@ -62,6 +78,16 @@ class BlueprintMaze(abc.ABC):
         self.__height = height
 
     def __str__(self) -> str:
+
+        """
+        returns the maze as string:
+        one hexadecimal digit per cell, one line per row
+        there is no newline after the last row
+
+        each digit contains the closed walls of a cell:
+        north = 1, east = 2, south = 4, west = 8
+        """
+
         field: str
 
         field = ""
@@ -73,18 +99,39 @@ class BlueprintMaze(abc.ABC):
 
     @property
     def cells(self) -> list[list[cell.Cell]]:
+
+        """
+        returns the two dimensional list of cells
+        use it like .cells[x][y], so the first index is the column
+        """
+
         return (self.__cells)
 
     @property
     def width(self) -> int:
+
+        """
+        returns the number of cells on the x axis
+        """
+
         return (self.__width)
 
     @property
     def height(self) -> int:
+
+        """
+        returns the number of cells on the y axis
+        """
+
         return (self.__height)
 
     @property
     def size(self) -> tuple[int, int]:
+
+        """
+        returns both dimensions as tuple (width, height)
+        """
+
         return (self.__width, self.__height)
 
     def _get_cell(
@@ -191,6 +238,13 @@ class BlueprintMaze(abc.ABC):
         wall: typing.Any,
         semipermeable: bool = False
     ) -> bool:
+
+        """
+        Blueprint: opens one wall of the cell on coord
+        and the matching wall of its neighbour, except semipermeable is True
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
@@ -200,6 +254,12 @@ class BlueprintMaze(abc.ABC):
         walls: typing.Any,
         semipermeable: bool = False
     ) -> bool:
+
+        """
+        Blueprint: opens several walls of the cell on coord
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
@@ -209,6 +269,13 @@ class BlueprintMaze(abc.ABC):
         wall: typing.Any,
         semipermeable: bool = False
     ) -> bool:
+
+        """
+        Blueprint: closes one wall of the cell on coord
+        and the matching wall of its neighbour, except semipermeable is True
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
@@ -218,6 +285,12 @@ class BlueprintMaze(abc.ABC):
         walls: typing.Any,
         semipermeable: bool = False
     ) -> bool:
+
+        """
+        Blueprint: closes several walls of the cell on coord
+        returns True if success, else returns False
+        """
+
         pass
 
     @staticmethod
@@ -260,20 +333,46 @@ class BlueprintMaze(abc.ABC):
 
     @abc.abstractmethod
     def _init_empty(self, size: tuple[int, int]) -> None:
+
+        """
+        Blueprint: fills .cells with new cells, all of their walls are open
+        called automaticly by constructor
+        """
+
         pass
 
     @abc.abstractmethod
     def set_start(self, coord: tuple[int, int]) -> None:
+
+        """
+        Blueprint: sets the coord of the start position (entry)
+        """
+
         pass
 
     @abc.abstractmethod
     def set_goal(self, coord: tuple[int, int]) -> None:
+
+        """
+        Blueprint: sets the coord of the goal position (exit)
+        """
+
         pass
 
     @abc.abstractmethod
     def get_start(self) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord of the start position (entry)
+        """
+
         pass
 
     @abc.abstractmethod
     def get_goal(self) -> tuple[int, int]:
+
+        """
+        Blueprint: returns the coord of the goal position (exit)
+        """
+
         pass

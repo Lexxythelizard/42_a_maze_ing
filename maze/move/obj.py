@@ -12,6 +12,11 @@ import maze.move.base as base
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     maze_type_err = "TypeError: expected Maze, got %s instead"
     spaceholder = "[Spaceholder]"
 

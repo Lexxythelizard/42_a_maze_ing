@@ -77,6 +77,11 @@ def run_config(content: str) -> subprocess.CompletedProcess[str]:
 
 
 def to_config(params: dict[str, str]) -> str:
+
+    """
+    returns the content of a config file, one KEY=VALUE per line
+    """
+
     return (''.join("%s=%s\n" % item for item in params.items()))
 
 
@@ -99,6 +104,10 @@ def assert_error(
 
 def test_invalid() -> None:
 
+    """
+    each mistake in a config file leads to one line with the reason
+    """
+
     print("test invalid config files :\t\t", end='')
 
     for changes, message in INVALID:
@@ -117,6 +126,10 @@ def test_invalid() -> None:
 
 def test_files() -> None:
 
+    """
+    wrong arguments, missing files, directories and binary files
+    """
+
     print("test arguments and files :\t\t", end='')
 
     assert_error(run_main(), "usage")
@@ -132,6 +145,10 @@ def test_files() -> None:
 
 
 def test_valid() -> None:
+
+    """
+    default config, comments, no SEED and a maze without the 42
+    """
 
     params: dict[str, str]
 
@@ -159,6 +176,10 @@ def test_valid() -> None:
 
 
 def test_generator() -> None:
+
+    """
+    same parameters lead to the same maze, small mazes have enough loops
+    """
 
     generator: MazeGenerator
     size: tuple[int, int]
@@ -223,6 +244,10 @@ def test_generator() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_invalid()

@@ -29,8 +29,7 @@ class ConstructionWorker(MazeRunner, MazeDrill):
 
     stats:
         __dom:          the related Maze instance
-        __position:     the cluster of RealtiveMazeMap instances
-                        {(x, y): RelativeMazeMap}
+        __position:     the current position as tuple
         __work_stack:   the stack full of tasks {coord: directions}
                         {(x, y): [<valid and unvisited directions>]}
         __shuffle:      if shuffle is true, is uses random and .seed
@@ -42,8 +41,9 @@ class ConstructionWorker(MazeRunner, MazeDrill):
         __foreman:      looks for open 3x3 areas while tearing down
                         None until .init_tear_down() was called
 
-    assign it to a position by initializing, call .init_work_stack()
-    and then call .process() over and over until it returns False
+    assign it to a position by initializing, call
+    ._add_current_position_to_work_stack() once and then
+    call .process() over and over until it returns False
 
     traverses a fixed pattern, except You set .shuffle = True
     TIPP:   use a fix seed to pick a start posititon randomly, before
@@ -81,14 +81,30 @@ class ConstructionWorker(MazeRunner, MazeDrill):
 
     @property
     def work_stack(self) -> dict[tuple[int, int], list[str]]:
+
+        """
+        returns the stack of cells which are not finished yet
+        {(x, y): [<directions to try>]}, the last item is the current one
+        """
+
         return (self.__work_stack)
 
     @property
     def shuffle(self) -> bool:
+
+        """
+        returns True if the directions are picked randomly
+        """
+
         return (self.__shuffle)
 
     @property
     def seed(self) -> int:
+
+        """
+        returns the seed of the random generator
+        """
+
         return (self.__seed)
 
     def shuffle_off(self) -> None:
@@ -185,7 +201,7 @@ class ConstructionWorker(MazeRunner, MazeDrill):
             list(self.__work_stack.items())[-1]
         if (self.position != ctrl_pos):
             raise IndexError(
-                '[Spaceholder]: position and key are not alligned'
+                'Error: position and last key of work_stack are not aligned'
             )
 
         # directions will be filtered again

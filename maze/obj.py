@@ -26,7 +26,7 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
     can manipulate walls by opening and closing them
     can keep track of start and goal coords
     can set close the frame
-    (can set foruty two cells incl pattern) ...under construction
+    can place the 42 pattern in the center
 
     stats:
 
@@ -73,6 +73,18 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
         empty: bool = False,
     ) -> None:
 
+        """
+        creates a maze without any walls, start and goal are not set yet
+
+        param size:
+            (width, height)
+        param empty:
+            makes no difference yet, the maze is always empty
+
+        raises TypeError if size is not a tuple of two integers
+        raises ValueError if width or height is not greater than 0
+        """
+
         super().__init__(size)
         self.__start = (-1, -1)
         self.__goal = (-1, -1)
@@ -81,10 +93,22 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
 
     @property
     def start(self) -> tuple[int, int]:
+
+        """
+        returns the coord of the start position (entry)
+        (-1, -1) if it isn't set yet
+        """
+
         return (self.__start)
 
     @property
     def goal(self) -> tuple[int, int]:
+
+        """
+        returns the coord of the goal position (exit)
+        (-1, -1) if it isn't set yet
+        """
+
         return (self.__goal)
 
     def open_wall(
@@ -150,10 +174,12 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
     ) -> bool:
 
         """
-        under construction:
-        don't use
-        except You set semipermeable=True
-        ...but why should You?
+        opens several walls of one cell, just works with semipermeable=True
+        then the matching walls of the neighbours don't change, so the maze
+        isn't coherent anymore
+
+        does nothing and returns False by default
+        use .open_wall() for each direction instead
         """
 
         self._guard_coord_type(coord)
@@ -227,10 +253,12 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
     ) -> bool:
 
         """
-        under construction:
-        don't use
-        except You set semipermeable=True
-        ...but why should You?
+        closes several walls of one cell, just works with semipermeable=True
+        then the matching walls of the neighbours don't change, so the maze
+        isn't coherent anymore
+
+        does nothing and returns False by default
+        use .close_wall() for each direction instead
         """
 
         self._guard_coord_type(coord)
@@ -349,10 +377,15 @@ class Maze(blueprint.BlueprintMaze, move.Orientation):
     def set_fourty_two(self) -> bool:
 
         """
-        Places the FourtyTwoCells
-        ...under construction...
+        Places the FourtyTwoCells in the center of the maze
 
-        ...always returns False
+            1. replaces the cells of the pattern by FourtyTwoCells
+            2. closes all of their walls and sets them to visited,
+               so the worker walks around them
+            3. locks them
+
+        returns True if success
+        returns False if the maze is too small, then nothing changes
         """
 
         if (not FourtyTwoSymbol.fits_in(self.width, self.height)):

@@ -16,6 +16,11 @@ import maze.cells as cells
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
     size_err = "Error: Size (width, height) must be greater than 0"
     size_err += ", got (%d, %d)"
@@ -34,8 +39,12 @@ class StringContainer:
 class Output(MazeInterface):
 
     """
-    Output
-        ...under construction
+    Output turns a maze into a string for the terminal
+
+        .set_style()        selects the colors
+        .set_compact()      selects the view
+        .set_frame()        draws the walls
+        .get_maze_output()  fills in the symbols and returns the result
 
     stats:
 
@@ -44,8 +53,6 @@ class Output(MazeInterface):
         __frame:            the concatinated frame string with specifier %s
                             in the middle of each cell
         __settings:         container for settings
-
-    ...
 
     -----------------------------------------------------------------------
 

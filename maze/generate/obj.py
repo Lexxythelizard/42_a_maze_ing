@@ -16,6 +16,11 @@ from maze.values.constants import FourtyTwoSymbol
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     size_err = "size of the maze must be greater than 0, got %d x %d"
     bounce_err = "%s %d,%d is outside of the maze (%d x %d)"
     same_err = "entry and exit must be different, both are %d,%d"
@@ -109,22 +114,49 @@ class MazeGenerator:
 
     @property
     def dom(self) -> Maze:
+
+        """
+        returns the current Maze instance
+        each new maze is a new instance, so don't store it for later
+        """
+
         return (self.__dom)
 
     @property
     def path(self) -> str:
+
+        """
+        returns the shortest path from entry to exit, e.g. "EESSW"
+        empty as long as the maze isn't completely generated
+        """
+
         return (self.__path)
 
     @property
     def seed(self) -> int:
+
+        """
+        returns the selected seed, see .next_seed()
+        """
+
         return (self.__seed)
 
     @property
     def perfect(self) -> bool:
+
+        """
+        returns True if there is exactly one way between two cells
+        """
+
         return (self.__perfect)
 
     @property
     def has_fourty_two(self) -> bool:
+
+        """
+        returns False if the maze is too small for the 42 pattern
+        """
+
         return (self.__has_fourty_two)
 
     # ---------------------------- guards ----------------------------

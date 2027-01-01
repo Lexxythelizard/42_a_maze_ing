@@ -12,6 +12,10 @@ from maze.move.obj import MazeRunner as MazeRunner
 
 def test_maze_runner_basics() -> None:
 
+    """
+    a new runner stands on his position and has visited it
+    """
+
     test: MazeRunner
     dom: maze.Maze
 
@@ -31,6 +35,10 @@ def test_maze_runner_basics() -> None:
 
 
 def test_maze_runner_move_empty() -> None:
+
+    """
+    without walls he can go everywhere, but never leaves the maze
+    """
 
     test: MazeRunner
     dom: maze.Maze
@@ -67,6 +75,10 @@ def test_maze_runner_move_empty() -> None:
 
 
 def test_maze_runner_check_walls() -> None:
+
+    """
+    .is_open_*() sees walls of the frame and walls inside of the maze
+    """
 
     test: MazeRunner
     dom: maze.Maze
@@ -125,6 +137,10 @@ def test_maze_runner_check_walls() -> None:
 
 
 def test_maze_runner_check_visited() -> None:
+
+    """
+    .is_visited_*() looks at the neighbours, no matter if there is a wall
+    """
 
     test: MazeRunner
     dom: maze.Maze
@@ -218,6 +234,10 @@ def test_maze_runner_check_visited() -> None:
 
 def test_maze_runner_move_with_walls() -> None:
 
+    """
+    walks through a small maze and tries to go through the walls as well
+    """
+
     test: MazeRunner
     dom: maze.Maze
 
@@ -286,6 +306,10 @@ def test_maze_runner_move_with_walls() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_maze_runner_basics()

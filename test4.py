@@ -4,13 +4,17 @@
 
 import maze
 from maze.ui.cli.obj import Output
-from maze.cells.obj import Cell
+from maze.cells import Cell
 # import maze.ui.cli.base as sniggle
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
 
 
 def test_cell_interface_no_colors() -> None:
+
+    """
+    draws top, middle and bottom of a single cell with different walls
+    """
 
     test: Output
     dom: maze.Maze
@@ -69,6 +73,10 @@ def test_cell_interface_no_colors() -> None:
 
 
 def test_cell_interface_colors() -> None:
+
+    """
+    the same with a color: each part starts with its code and ends with reset
+    """
 
     test: Output
     dom: maze.Maze
@@ -129,6 +137,10 @@ def test_cell_interface_colors() -> None:
 
 def test_frame_interface_no_colors() -> None:
 
+    """
+    draws top, middle and bottom of whole rows
+    """
+
     test: Output
     dom: maze.Maze
 
@@ -183,6 +195,10 @@ def test_frame_interface_no_colors() -> None:
 
 def test_frame_interface_colors() -> None:
 
+    """
+    not implemented yet, test9.py contains a test of the colors
+    """
+
     test: Output
     dom: maze.Maze
 
@@ -199,6 +215,11 @@ def test_frame_interface_colors() -> None:
 
 
 def test_maze_interface_no_colors() -> None:
+
+    """
+    draws whole mazes, changes are visible after .set_frame_blank()
+    prints some examples in the end
+    """
 
     test: Output
     dom: maze.Maze
@@ -314,6 +335,10 @@ def test_maze_interface_no_colors() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_cell_interface_no_colors()

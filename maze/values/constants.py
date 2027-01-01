@@ -13,6 +13,11 @@
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     map_key_error = "ValueError: Invalid map key! expected one of %s got %s"
 
 # ---------------------------- sniggle ----------------------------
@@ -23,6 +28,20 @@ class StringContainer:
 # ---------------------------- abstr/par ----------------------------
 
 class Directions:
+
+    """
+    contains everything about directions and the keys of the maze maps
+
+    each direction is a power of two, so several closed walls of a cell
+    fit into one integer: north + east = 1 + 2 = 3
+
+        directions:                     any valid name --> its value
+        opposite_directions:            any valid name --> opposite value
+        relative_directions:            any valid name --> step (x, y)
+        relative_directions_reversed:   step (x, y) --> name
+        hierarchy:                      order in which directions are tried
+        valid_map_keys:                 all keys a RelativeMazeMap may contain
+    """
 
     north = 1
     east = 2
@@ -73,6 +92,11 @@ class Directions:
 
     @classmethod
     def guard_map_key(cls, key: int) -> None:
+
+        """
+        raises ValueError if key is not a valid key for a RelativeMazeMap
+        """
+
         if (key not in cls.valid_map_keys):
             raise ValueError(
                 StringContainer.map_key_error %
@@ -85,6 +109,11 @@ class Directions:
         position_coord: tuple[int, int],
         neighbour_coord: tuple[int, int]
     ) -> int:
+
+        """
+        returns the direction from a cell to its neighbour: 1 / 2 / 4 / 8
+        returns 0 if the two cells are not direct neighbours
+        """
 
         x1: int
         y1: int
@@ -105,6 +134,15 @@ class Directions:
 
 
 class FourtyTwoSymbol:
+
+    """
+    contains the shape of the 42 pattern
+
+        ft_width, ft_height:    size of the pattern in cells
+        relative_coords:        coords of its cells, seen from its upper
+                                left corner
+        walls_to_close:         all four directions
+    """
 
     ft_width = 7
     ft_height = 5

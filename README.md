@@ -20,8 +20,6 @@ There are two kinds of mazes:
 
 ### Status
 
-The project is still under construction:
-
 - [x] cells, walls, frame and the "42" pattern
 - [x] perfect maze
 - [x] imperfect maze
@@ -434,12 +432,12 @@ the style or the view. `.get_maze_output(show_path=False)` hides the path.
 a_maze_ing/
 ├── README.md
 ├── LICENSE.md             MIT License
+├── Makefile               shortcuts, e.g. make run
 ├── pyproject.toml         how to build the package
 ├── mazegen-1.0.0-py3-none-any.whl
 ├── a_maze_ing.py           main program
 ├── config.txt              default config file
 ├── base.py                 config file validator
-├── test_config.txt         example for a config file
 ├── test0.py ... test9.py
 ├── mazegen/               front door of the package, short documentation
 └── maze/
@@ -527,7 +525,8 @@ After that we used Claude (Anthropic) for the following tasks:
 | output file | `guard_output_file()`, `format_output()`, `write_output()`, `test8.py` | wrote the code and the tests, the idea to insert `str(maze)` into a template was ours |
 | menu | `Menu`, `CompactFrame`, symbols and hidden path in `CLIOutput`, `test9.py` | suggested the structure in pseudocode, wrote the code and the tests |
 | package | `mazegen/`, `pyproject.toml`, `LICENSE.md` | compared licenses and suggested the structure, wrote the files |
-| documentation | `README.md`, commit messages | wrote drafts |
+| build automation | `Makefile`, `.gitignore`, `.flake8` | wrote the files |
+| documentation | `README.md`, commit messages, missing docstrings and error messages | wrote drafts |
 
 The design of the imperfect maze was developed together. These ideas were ours:
 a second phase which works step by step like `.process()`, the stack of dead

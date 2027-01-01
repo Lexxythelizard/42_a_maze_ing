@@ -15,6 +15,11 @@ import maze.values.constants as const
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     maze_type_err = "TypeError: expected Maze, got %s instead"
 
 
@@ -26,6 +31,13 @@ class StringContainer:
 
 class BlueprintRelativeMazeMap(abc.ABC):
 
+    """
+    The Blueprint for a map which belongs to one single cell
+    it stores one key for each cell of the maze
+
+    see help(RelativeMazeMap) for the meaning of the keys
+    """
+
     __map: dict[tuple[int, int], int]
     __dom: blueprint.BlueprintMaze
     __coord: tuple[int, int]
@@ -34,6 +46,19 @@ class BlueprintRelativeMazeMap(abc.ABC):
     def __init__(
         self, dom: blueprint.BlueprintMaze, coord: tuple[int, int]
     ) -> None:
+
+        """
+        creates the map: everything is unknown (16) except
+        the own cell (0) and the 42 cells (42)
+
+        param dom:
+            the related Maze instance
+        param coord:
+            the cell this map belongs to
+
+        raises TypeError if dom is not a maze or coord is not a coord
+        raises IndexError if coord is outside of the maze
+        """
 
         self._guard_maze_type(dom)
         self.__dom = dom
@@ -56,6 +81,11 @@ class BlueprintRelativeMazeMap(abc.ABC):
 
     def __str__(self) -> str:
 
+        """
+        returns the map as string, one line per row
+        keys with just one digit get a leading zero, so the columns fit
+        """
+
         out: str
 
         out = ''
@@ -69,18 +99,38 @@ class BlueprintRelativeMazeMap(abc.ABC):
 
     @property
     def map(self) -> dict[tuple[int, int], int]:
+
+        """
+        returns the keys of all cells {(x, y): key}
+        """
+
         return (self.__map)
 
     @property
     def coord(self) -> tuple[int, int]:
+
+        """
+        returns the coord of the cell this map belongs to
+        """
+
         return (self.__coord)
 
     @property
     def ftcell(self) -> bool:
+
+        """
+        returns True if the own cell is a 42 cell
+        """
+
         return (self.__ftcell)
 
     @property
     def dom(self) -> blueprint.BlueprintMaze:
+
+        """
+        returns the related Maze instance
+        """
+
         return (self.__dom)
 
     def set_coord(self, coord: tuple[int, int]) -> None:
@@ -143,6 +193,11 @@ class BlueprintRelativeMazeMap(abc.ABC):
 
     def init_ftcell(self) -> None:
 
+        """
+        checks if the own cell is a 42 cell and stores the result in .ftcell
+        called automaticly by constructor, call it again if the cell changed
+        """
+
         x: int
         y: int
 
@@ -160,10 +215,21 @@ class BlueprintRelativeMazeMap(abc.ABC):
     def get_neighbours(
         self, restricted: bool = False
     ) -> dict[tuple[int, int], cell.Cell]:
+
+        """
+        Blueprint: returns the neighbours of the own cell {(x, y): Cell}
+        if restricted is True, just the ones without a wall in between
+        """
+
         pass
 
     @abc.abstractmethod
     def set_map_cell(self, coord: tuple[int, int], key: int) -> None:
+
+        """
+        Blueprint: sets the key of the cell on coord
+        """
+
         pass
 
     @staticmethod
@@ -180,7 +246,8 @@ class BlueprintRelativeMazeMap(abc.ABC):
 class BlueprintMazeMap(abc.ABC):
 
     """
-    maze
+    The Blueprint for a map of the whole maze
+    it contains one RelativeMazeMap for each cell
     """
 
     __map: dict[tuple[int, int], BlueprintRelativeMazeMap]
@@ -192,6 +259,17 @@ class BlueprintMazeMap(abc.ABC):
         empty: bool = False
     ) -> None:
 
+        """
+        creates a RelativeMazeMap for each cell of the maze
+
+        param dom:
+            the related Maze instance
+        param empty:
+            not used yet
+
+        raises TypeError if dom is not a maze
+        """
+
         BlueprintRelativeMazeMap._guard_maze_type(dom)
         self.__dom = dom
         self.__map = dict()
@@ -200,34 +278,71 @@ class BlueprintMazeMap(abc.ABC):
 
     @property
     def map(self) -> dict[tuple[int, int], BlueprintRelativeMazeMap]:
+
+        """
+        returns all the relative maps {(x, y): RelativeMazeMap}
+        """
+
         return (self.__map)
 
     @property
     def dom(self) -> blueprint.BlueprintMaze:
+
+        """
+        returns the related Maze instance
+        """
+
         return (self.__dom)
 
     @property
     def width(self) -> int:
+
+        """
+        returns the width of the related maze
+        """
+
         return (self.__dom.width)
 
     @property
     def height(self) -> int:
+
+        """
+        returns the height of the related maze
+        """
+
         return (self.__dom.height)
 
     @abc.abstractmethod
     def map_init_unknown(self) -> None:
+
+        """
+        Blueprint: creates a new relative map for each cell
+        called automaticly by constructor
+        """
+
         pass
 
     @abc.abstractmethod
     def get_relative_map(
         self, coord: tuple[int, int]
     ) -> BlueprintRelativeMazeMap:
+
+        """
+        Blueprint: returns the relative map which belongs to coord
+        """
+
         pass
 
     @abc.abstractmethod
     def get_relative_neighbours(
         self, coord: tuple[int, int], restricted: bool = False
     ) -> dict[tuple[int, int], cell.Cell]:
+
+        """
+        Blueprint: returns the neighbours of the cell on coord {(x, y): Cell}
+        if restricted is True, just the ones without a wall in between
+        """
+
         pass
 
     @abc.abstractmethod
@@ -237,4 +352,10 @@ class BlueprintMazeMap(abc.ABC):
         coord_cell: tuple[int, int],
         key: int
     ) -> None:
+
+        """
+        Blueprint: sets one key in one of the relative maps
+        coord_map selects the map, coord_cell the cell inside of this map
+        """
+
         pass

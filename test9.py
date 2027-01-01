@@ -43,6 +43,10 @@ def draw(
     style: str = "default"
 ) -> str:
 
+    """
+    returns the maze as string, drawn with these settings
+    """
+
     cli: ui.CLIOutput
 
     cli = ui.CLIOutput(generator.dom)
@@ -53,6 +57,11 @@ def draw(
 
 
 def remove_colors(text: str) -> str:
+
+    """
+    returns the text without the ANSI codes of the colors
+    """
+
     return (re.sub(r"\033\[\d*m", '', text))
 
 
@@ -75,6 +84,11 @@ def play(generator: MazeGenerator, output_file: str, *inputs: str) -> str:
 
 
 def read(path: str) -> str:
+
+    """
+    returns the content of a file
+    """
+
     with open(path, 'r') as f:
         return (f.read())
 
@@ -83,6 +97,10 @@ def read(path: str) -> str:
 
 
 def test_symbols() -> None:
+
+    """
+    checks each wall and each symbol in the normal and the compact view
+    """
 
     print("test walls and symbols in both views :\t", end='')
 
@@ -145,6 +163,10 @@ def test_symbols() -> None:
 
 def test_colors() -> None:
 
+    """
+    colors don't change the characters, 'default' has no colors at all
+    """
+
     print("test colours :\t\t\t\t", end='')
 
     generator = create((20, 15))
@@ -164,6 +186,10 @@ def test_colors() -> None:
 
 
 def test_menu() -> None:
+
+    """
+    tries out each item of the menu, wrong inputs and a broken output file
+    """
 
     print("test menu :\t\t\t\t", end='')
 
@@ -219,6 +245,10 @@ def test_menu() -> None:
 
 def test_animation() -> None:
 
+    """
+    an animation leads to the same maze, a small terminal just to a message
+    """
+
     print("test animation :\t\t\t", end='')
 
     with tempfile.TemporaryDirectory() as folder:
@@ -257,6 +287,10 @@ def test_animation() -> None:
 
 
 def main() -> None:
+
+    """
+    runs all tests of this file, stops at the first failed assert
+    """
 
     print("\n------------------------------------\n")
     test_symbols()

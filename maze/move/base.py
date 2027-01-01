@@ -16,6 +16,11 @@ import maze.values.constants as const
 
 class StringContainer:
 
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
     maze_type_err = "TypeError: expected Maze, got %s instead"
 
 
@@ -340,6 +345,18 @@ class BlueprintMazeRunner(abc.ABC):
         position: tuple[int, int] = (0, 0)
     ) -> None:
 
+        """
+        places the runner inside of the maze and sets this cell to visited
+
+        param dom:
+            the related Maze instance
+        param position:
+            coord of the first cell, upper left corner by default
+
+        raises TypeError if position is not a coord
+        raises IndexError if position is outside of the maze
+        """
+
         # TODO: implement dom guard
         # TODO: implement coord guard
 
@@ -349,17 +366,39 @@ class BlueprintMazeRunner(abc.ABC):
 
     @property
     def dom(self) -> blueprint.BlueprintMaze:
+
+        """
+        returns the related Maze instance
+        """
+
         return (self.__dom)
 
     @property
     def position(self) -> tuple[int, int]:
+
+        """
+        returns the current position (x, y)
+        """
+
         return (self.__position)
 
     @property
     def cell(self) -> Cell:
+
+        """
+        returns the cell on the current position
+        """
+
         return (self.dom._get_cell(self.__position))
 
     def _set_position(self, coord: tuple[int, int]) -> None:
+
+        """
+        jumps to coord, no matter if there are walls in between
+        neither checks the coord nor sets the cell to visited
+        use .move() for walking instead
+        """
+
         # TODO: implement guard
         self.__position = coord
 
@@ -412,7 +451,7 @@ class BlueprintMazeRunner(abc.ABC):
 
         direction have to be:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        raises Error if unvalid direction: ...under construction
+        raises KeyError if the direction is invalid
         """
 
         side: int
@@ -423,24 +462,59 @@ class BlueprintMazeRunner(abc.ABC):
 
     @abc.abstractmethod
     def is_visited_east(self) -> bool:
+
+        """
+        Blueprint: returns True if the neighbour to the east was visited
+        """
+
         pass
 
     @abc.abstractmethod
     def move_east(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the east
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_south(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the south
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_west(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the west
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move_north(self) -> bool:
+
+        """
+        Blueprint: moves one cell to the north
+        returns True if success, else returns False
+        """
+
         pass
 
     @abc.abstractmethod
     def move(self, direction: typing.Any) -> bool:
+
+        """
+        Blueprint: moves one cell into the direction
+        returns True if success, else returns False
+        """
+
         pass

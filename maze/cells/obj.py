@@ -123,7 +123,7 @@ class FourtyTwoCell(Cell):
 
     def unlock(self) -> None:
         """
-        sets .unlocked to False
+        sets .locked to False
         """
         self._set_locked(False)
 
@@ -143,34 +143,50 @@ class FourtyTwoCell(Cell):
 class RegularCell(Cell):
 
     """
-    42 maze Cell is a special Cell which is not made for being
-    visited or entered.
-    Yet it could get visited.
+    A regular maze cell, can be visited and entered.
 
     stats:
+        __walls:            representing the four walls by the powers of two
+                            int: 0 <= walls <= 15
+        __visited:          bool
+        __locked:           bool: True if there are constant walls
+        __constant_walls:   walls which can't be opened anymore
+                            int: 0 <= walls <= 15
 
-        __walls:    representing the four walls by the powers of two
-                    int: 0 <= walls <= 15
-        __visted:   bool
-        __locked:   bool: if True no changes in walls are possible
-
-    if Cell is locked open or close walls is not possible.
-    set their walls once:
-    recommended in Orchestering MazeObject, then lock Cell
+    .lock() makes the closed walls constant, e.g. the frame of the maze.
+    Unlike a FourtyTwoCell, all the other walls can still be changed.
     """
 
     __constant_walls: int
 
     @property
     def constant_walls(self) -> int:
+
+        """
+        returns the walls which can't be opened, as sum of their values
+        0 if the cell is not locked
+        """
+
         return (self.__constant_walls)
 
     def __init__(self, walls: int = 0b0) -> None:
+
+        """
+        creates a cell without any constant walls
+
+        param walls:
+            the closed walls as sum of their values, all open by default
+        """
 
         super().__init__(walls)
         self.__constant_walls = 0b0000
 
     def __bool__(self) -> bool:
+
+        """
+        returns True if the cell was visited
+        """
+
         return (self.visited)
 
     def close_wall(self, wall: typing.Any) -> bool:
@@ -269,8 +285,8 @@ class RegularCell(Cell):
 
     def unlock(self) -> None:
         """
-        sets .lockeded to False
-        and make closed unconstant
+        sets .locked to False
+        and allows to open the constant walls again
         """
         self.__constant_walls &= 0b0
         self._set_locked(0b0)

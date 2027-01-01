@@ -11,6 +11,10 @@ from maze.generate import MazeGenerator
 
 class StringContainer:
 
+    """
+    contains the template of the output file
+    """
+
     # maze, blank line, entry, exit, shortest path
     # each line has to end with a newline, even the last one
     output = "%s\n\n%d,%d\n%d,%d\n%s\n"

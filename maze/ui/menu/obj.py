@@ -16,6 +16,10 @@ from maze.ui.cli import CLIOutput
 
 class Settings:
 
+    """
+    contains the values to play with: colors and speed of the animation
+    """
+
     # <walls><42>, the first one is used at the start
     styles = ["greenred", "blueyellow", "yellowblue", "redgreen", "default"]
 
@@ -30,6 +34,10 @@ class Settings:
 
 
 class StringContainer:
+
+    """
+    contains all the texts of the menu and the codes for the terminal
+    """
 
     stats = "size: %d x %d    seed: %d    %s    shortest path: %d steps"
     item = "%s. %s"
