@@ -32,7 +32,7 @@ The project is still under construction:
 - [x] output file
 - [x] interactive menu (new maze, show / hide path, change colours, animation)
 - [x] pip package `mazegen-*` and `LICENSE.md`
-- [ ] `Makefile`
+- [x] `Makefile`
 
 
 ## Instructions
@@ -41,7 +41,7 @@ The project is still under construction:
 
 - Python 3.10 or later
 - no other packages are needed to run the project
-- `flake8` and `mypy` for checking the code
+- `flake8` and `mypy` for checking the code, `make install` gets them
 
 ### Run
 
@@ -54,7 +54,23 @@ the [output file](#output-file) and displayed above the [menu](#menu). If
 something is wrong, the program prints one line with the reason and stops with
 exit code 1.
 
-`TODO: add the commands of the Makefile as soon as it exists`
+### Makefile
+
+| command | what it does |
+|---|---|
+| `make install` | creates `.venv` and installs `flake8`, `mypy` and `build` into it |
+| `make run` | starts the program with `config.txt` |
+| `make run Config=my_config.txt` | starts it with another config file |
+| `make debug` | starts it with the debugger `pdb` |
+| `make lint` | checks the code with `flake8` and `mypy` |
+| `make lint-strict` | the same with `mypy --strict` |
+| `make build` | builds the package `mazegen-*.whl` |
+| `make clean` | deletes caches and leftovers of the build |
+| `make fclean` | `make clean` and deletes `.venv` |
+| `make re` | `make fclean` and `make install` |
+
+`lint`, `lint-strict` and `build` run `make install` on their own if it is
+missing.
 
 ### Tests
 
