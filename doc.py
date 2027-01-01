@@ -2,13 +2,27 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
+import inspect
 import os
+import pydoc
+import subprocess
+import sys
+import typing
 
-from maze.cells import RegularCell, FourtyTwoCell
-from maze.map.obj import RelativeMazeMap, MazeMap
-from maze.move.obj import MazeRunner
-from maze.construct import ConstructionWorker
+import a_maze_ing
+import mazegen
+from base import MazeGenInputValidator
 from maze import Maze
+from maze.cells import RegularCell, FourtyTwoCell
+from maze.construct import ConstructionWorker, Foreman
+from maze.generate import MazeGenerator
+from maze.map import RelativeMazeMap, MazeMap
+from maze.move import MazeRunner
+from maze.output import write_output
+from maze.solve import PathFinder
+from maze.ui import CLIOutput, Menu
+from maze.ui.cli.styles import MetaStyle
+from maze.values.constants import Directions
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 
@@ -17,58 +31,149 @@ class Settings:
 
     """
     contains the name which is displayed above the menu
+    and the folder where this project is stored
     """
 
     programmers_name = "[programmers name]"
+    folder = os.path.dirname(os.path.abspath(__file__))
 
 
 class StringContainer:
 
     """
     contains all the texts of this script
+    '%s' gets filled when the text is displayed
     """
 
     motivation = "  Hi %s,\n\tGirl, You can do I.T. :)"
 
-    menu = "  Menu: display Documentation for:\n\n"
-    menu += "\t[1] / \"42cell\"\t\t: FourtyTwoCell\n"
-    menu += "\t[2] / \"cell\"\t\t: RegularCell\n"
-    menu += "\t[3] / \"maze\"\t\t: Maze\n"
-    menu += "\t[4] / \"relative map\"\t: RelativeMazeMap\n"
-    menu += "\t[5] / \"map\"\t\t: MazeMap\n"
-    menu += "\t[6] / \"mazerunner\"\t: MazeRunner\n"
-    menu += "\t[7] / \"construct\"\t: ConstructionWorker\n"
-    menu += "\t[x]\t\t\t: Exit\n\n"
-    menu += "  select: "
+    title = "  Menu: the order is a suggestion for reading the code\n"
+    group = "\n  %s\n"
+    item = "\t[%s]\t%-14s: %s\n"
+
+    usage = "\n  how to use it, number or name:\n\n"
+    usage += "\t4 / maze\t: display the documentation\n"
+    usage += "\tc 4 / c maze\t: display the code\n"
+    usage += "\tt 4 / t maze\t: run the tests\n"
+    usage += "\tx\t\t: exit\n\n"
+    usage += "  ('q' leaves documentation and code)\n\n"
+
+    select = "  select: "
+
+    invalid_inp = "  invalid input: '%s'\n"
+    no_test = "  there is no test just for '%s'\n"
+    test_start = "  running %s, this may take some seconds ...\n"
+    test_passed = "\n  %s passed\n"
+    test_failed = "\n  %s failed\n"
+
+    line = "\n------------------------------------\n"
 
 
 # ++++++++++++++++++++++++++++ classes ++++++++++++++++++++++++++++
 
 
+class Topic(typing.NamedTuple):
+
+    """
+    one item of the menu
+
+    stats:
+        name:   the input which selects it, works as well as its number
+        info:   its job in a few words
+        obj:    the class, function or module to display
+        test:   the file which tests it, empty if there is none
+    """
+
+    name: str
+    info: str
+    obj: typing.Any
+    test: str
+
+
 class DocContainer:
 
     """
-    connects each input of the menu with the class it belongs to
+    contains all the topics, sorted by groups
+
+    the order is a suggestion for reading the code: it starts with the
+    base and ends with the program, which puts everything together
+
+    how to add another topic:
+        add one line to groups, its number is created automaticly
     """
 
-    docs = {
-        "42cell": FourtyTwoCell,
-        '1': FourtyTwoCell,
-        "cell": RegularCell,
-        '2': RegularCell,
-        "maze": Maze,
-        '3': Maze,
-        "relative map": RelativeMazeMap,
-        '4': RelativeMazeMap,
-        "map": MazeMap,
-        '5': MazeMap,
-        "mazerunner": MazeRunner,
-        '6': MazeRunner,
-        "construct": ConstructionWorker,
-        '7': ConstructionWorker
+    groups: dict[str, list[Topic]] = {
+        "the base": [
+            Topic("directions", "values of the walls and directions",
+                  Directions, "test1.py"),
+            Topic("cell", "one cell with four walls",
+                  RegularCell, "test0.py"),
+            Topic("42cell", "locked cell of the 42 pattern",
+                  FourtyTwoCell, "test0.py"),
+            Topic("maze", "holds the cells, opens and closes walls",
+                  Maze, "test1.py"),
+        ],
+        "maps": [
+            Topic("relative map", "directions seen from one cell",
+                  RelativeMazeMap, "test2.py"),
+            Topic("map", "one relative map for each cell",
+                  MazeMap, "test2.py"),
+        ],
+        "moving and building": [
+            Topic("mazerunner", "walks through the maze",
+                  MazeRunner, "test3.py"),
+            Topic("construct", "carves the passages (both algorithms)",
+                  ConstructionWorker, "test5.py"),
+            Topic("foreman", "looks for open 3x3 areas",
+                  Foreman, "test5.py"),
+            Topic("pathfinder", "finds the shortest path",
+                  PathFinder, "test6.py"),
+            Topic("generator", "orchestrates all the classes above",
+                  MazeGenerator, "test7.py"),
+        ],
+        "display": [
+            Topic("style", "colours and symbols",
+                  MetaStyle, "test9.py"),
+            Topic("output", "turns the maze into a string",
+                  CLIOutput, "test4.py"),
+            Topic("menu", "asks the user, draws and animates",
+                  Menu, "test9.py"),
+        ],
+        "program": [
+            Topic("validator", "checks and reads the config file",
+                  MazeGenInputValidator, "test7.py"),
+            Topic("output file", "writes the maze to OUTPUT_FILE",
+                  write_output, "test8.py"),
+            Topic("main", "the main program a_maze_ing.py",
+                  a_maze_ing, "test7.py"),
+            Topic("package", "front door of the pip package",
+                  mazegen, ""),
+        ],
     }
 
-    invalid_inp = "invalid input, valid inputs are:\n\t%s" % docs.keys()
+    @classmethod
+    def get_topics(cls) -> list[Topic]:
+
+        """
+        returns the topics of all groups as one list
+        the number of a topic in the menu is its index + 1
+        """
+
+        return ([topic for group in cls.groups.values() for topic in group])
+
+    @classmethod
+    def find(cls, key: str) -> typing.Optional[Topic]:
+
+        """
+        returns the topic with this number or name
+        returns None if there is no such topic
+        """
+
+        for number, topic in enumerate(cls.get_topics(), 1):
+            if (key in (str(number), topic.name)):
+                return (topic)
+
+        return (None)
 
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
@@ -88,7 +193,94 @@ def motivation() -> None:
 
 # ---------------------------- utils ----------------------------
 
-# def ...
+
+def get_menu() -> str:
+
+    """
+    returns the menu as string: all the topics with their numbers
+    and how to use it
+    """
+
+    menu: str
+    number: int
+
+    menu = StringContainer.title
+    number = 0
+    for name, topics in DocContainer.groups.items():
+        menu += StringContainer.group % name
+        for topic in topics:
+            number += 1
+            menu += StringContainer.item % (number, topic.name, topic.info)
+
+    return (menu + StringContainer.usage)
+
+
+def show_code(topic: Topic) -> None:
+
+    """
+    displays the code of the topic
+    the first line contains the file, so it's easy to find
+    """
+
+    path: str
+
+    path = os.path.relpath(inspect.getfile(topic.obj), Settings.folder)
+    pydoc.pager("# ./%s\n\n%s" % (path, inspect.getsource(topic.obj)))
+
+
+def run_test(topic: Topic) -> None:
+
+    """
+    runs the test file of the topic and prints the result
+    """
+
+    result: subprocess.CompletedProcess[bytes]
+
+    if (not topic.test):
+        print(StringContainer.no_test % topic.name)
+        return
+
+    print(StringContainer.test_start % topic.test, flush=True)
+    result = subprocess.run(
+        [sys.executable, topic.test], cwd=Settings.folder
+    )
+
+    if (result.returncode == 0):
+        print(StringContainer.test_passed % topic.test)
+    else:
+        print(StringContainer.test_failed % topic.test)
+
+
+def execute(inp: str) -> None:
+
+    """
+    executes one input of the user
+
+        <topic>     displays the documentation
+        c <topic>   displays the code
+        t <topic>   runs the tests
+
+    <topic> is a number or a name, everything else leads to a message
+    """
+
+    topic: typing.Optional[Topic]
+    command: str
+
+    command = ''
+    topic = DocContainer.find(inp)
+    if (topic is None and inp[:2] in ('c ', 't ')):
+        command = inp[0]
+        topic = DocContainer.find(inp[2:].strip())
+
+    if (topic is None):
+        print(StringContainer.invalid_inp % inp)
+    elif (command == 'c'):
+        show_code(topic)
+    elif (command == 't'):
+        run_test(topic)
+    else:
+        help(topic.obj)
+
 
 # ---------------------------- run ----------------------------
 
@@ -96,25 +288,28 @@ def motivation() -> None:
 def main() -> None:
 
     """
-    displays the menu and the documentation of the selected class
-    again and again until the user enters 'x'
+    displays the menu and executes the input
+    again and again until the user enters 'x' (or ctrl + c / ctrl + d)
     """
 
-    print("\n------------------------------------\n")
+    inp: str
 
+    print(StringContainer.line)
     motivation()
     print('\n')
+    print(get_menu(), end='')
 
-    while ((inp := input(StringContainer.menu).lower()) != 'x'):
-        os.system('clear')
+    try:
+        while ((inp := input(StringContainer.select).strip().lower()) != 'x'):
+            os.system('clear')
+            motivation()
+            print('\n')
+            print(get_menu(), end='')
+            execute(inp)
+    except (EOFError, KeyboardInterrupt):
+        print()
 
-        if (inp in DocContainer.docs.keys()):
-            help(DocContainer.docs[inp])
-
-        motivation()
-        print('\n')
-
-    print("\n------------------------------------")
+    print(StringContainer.line)
 
 
 # ++++++++++++++++++++++++++++ run ++++++++++++++++++++++++++++

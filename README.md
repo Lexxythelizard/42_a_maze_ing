@@ -89,6 +89,22 @@ for i in 0 1 2 3 4 5 6 7 8 9; do python3 test$i.py; done
 | `test8.py` | output file |
 | `test9.py` | menu, symbols, compact view and animation |
 
+### Explore the code
+
+```bash
+python3 doc.py
+```
+
+`doc.py` is a guide through the code. Its menu lists all the important classes
+in the order in which we suggest to read them.
+
+| input | what it does |
+|---|---|
+| `4` or `maze` | displays the documentation |
+| `c 4` or `c maze` | displays the code and its file |
+| `t 4` or `t maze` | runs the tests |
+| `x` | exit |
+
 ### Check the code
 
 ```bash
@@ -438,6 +454,7 @@ a_maze_ing/
 ├── a_maze_ing.py           main program
 ├── config.txt              default config file
 ├── base.py                 config file validator
+├── doc.py                  guide through the code
 ├── test0.py ... test9.py
 ├── mazegen/               front door of the package, short documentation
 └── maze/
@@ -572,6 +589,7 @@ After that we used Claude (Anthropic) for the following tasks:
 | package | `mazegen/`, `pyproject.toml`, `LICENSE.md` | compared licenses and suggested the structure, wrote the files |
 | build automation | `Makefile`, `.gitignore`, `.flake8` | wrote the files |
 | documentation | `README.md`, commit messages, missing docstrings and error messages | wrote drafts |
+| code guide | `doc.py` | extended our first version: more classes, code and tests |
 
 The design of the imperfect maze was developed together. These ideas were ours:
 a second phase which works step by step like `.process()`, the stack of dead
