@@ -172,37 +172,45 @@ def test_menu() -> None:
 
         # new maze: next seed, and the file fits to the maze
         generator = create((20, 15))
-        screen = play(generator, path, '1', ' 1 ', '6')
+        screen = play(generator, path, '1', ' 1 ', '7')
         assert (generator.seed == 44)
         assert ("seed: 42 " in screen and "seed: 44 " in screen)
         assert (read(path) == format_output(generator))
         assert (remove_colors(draw(generator, True, False)) in
                 remove_colors(screen))
 
+        # renew: same seed, same maze, and the file gets written again
+        before = format_output(generator)
+        os.remove(path)
+        screen = play(generator, path, '2', '7')
+        assert ("same seed (44), same maze" in screen)
+        assert (generator.seed == 44)
+        assert (format_output(generator) == before == read(path))
+
         # show / hide path
-        assert ('*' not in play(generator, path, '6'))
-        assert ('*' in play(generator, path, '2', '6'))
-        assert (play(generator, path, '2', '2', '6').count('*')
+        assert ('*' not in play(generator, path, '7'))
+        assert ('*' in play(generator, path, '3', '7'))
+        assert (play(generator, path, '3', '3', '7').count('*')
                 == len(generator.path) - 1)
 
         # colours: after the last style it starts again
         count = len(Settings.styles)
-        screen = play(generator, path, *['3'] * count, '6')
+        screen = play(generator, path, *['4'] * count, '7')
         first = draw(generator, True, False, Settings.styles[0])
         assert (screen.count(first) == 2)
 
         # normal view
-        screen = play(generator, path, '5', '6')
+        screen = play(generator, path, '6', '7')
         assert (draw(generator, False, False, Settings.styles[0]) in screen)
 
         # wrong input
-        for choice in ['', '0', '7', '-1', "abc", '²', "1 1"]:
-            screen = play(generator, path, choice, '6')
-            assert ("please choose 1 - 6" in screen)
+        for choice in ['', '0', '8', '-1', "abc", '²', "1 1"]:
+            screen = play(generator, path, choice, '7')
+            assert ("please choose 1 - 7" in screen)
         assert (generator.seed == 44)
 
         # a problem with the file: message, but no crash
-        screen = play(generator, os.path.join(folder, "nope", "a"), '1', '6')
+        screen = play(generator, os.path.join(folder, "nope", "a"), '1', '7')
         assert ("Error: " in screen and "seed: 45 " in screen)
 
     print("[O.K.]")
@@ -221,7 +229,7 @@ def test_animation() -> None:
             mock.patch("time.sleep") as sleep,
             mock.patch.dict(os.environ, {"COLUMNS": "100", "LINES": "50"})
         ):
-            screen = play(generator, path, '2', '4', '1', '6')
+            screen = play(generator, path, '3', '5', '1', '7')
         assert (200 < sleep.call_count < 400)
         assert (str(generator.dom) == str(create((20, 15), 43).dom))
         assert (read(path) == format_output(generator))
@@ -237,7 +245,7 @@ def test_animation() -> None:
             mock.patch("time.sleep") as sleep,
             mock.patch.dict(os.environ, {"COLUMNS": "80", "LINES": "24"})
         ):
-            screen = play(generator, path, '4', '1', '6')
+            screen = play(generator, path, '5', '1', '7')
         assert (sleep.call_count == 0 and generator.seed == 44)
         assert ("needs 81 x 32" in screen)
 

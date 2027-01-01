@@ -37,6 +37,7 @@ class StringContainer:
     choice_err = "please choose 1 - %d"
     write_err = "Error: %s"
     size_err = "terminal is too small for the animation, needs %d x %d"
+    renew = "same seed (%d), same maze"
     goodbye = "bye :)"
 
     # ANSI codes: cursor to the upper left corner / clear the screen
@@ -115,7 +116,8 @@ class Menu:
         self.__message = message
         self.__running = False
         self.__items = [
-            ("new maze", self.new_maze),
+            ("NEW maze", self.new_maze),
+            ("(re)new maze", self.renew_maze),
             ("show / hide shortest path", self.toggle_path),
             ("change wall colours", self.next_style),
             ("animation on / off", self.toggle_animation),
@@ -197,14 +199,33 @@ class Menu:
     def new_maze(self) -> None:
 
         """
-        generates a maze with the next seed and writes the output file,
+        generates another maze: takes the next seed
+        """
+
+        self.__generator.next_seed()
+        self.generate()
+
+    def renew_maze(self) -> None:
+
+        """
+        generates the current maze once more: keeps the seed
+        shows that the same seed always leads to the same maze, and lets
+        the user watch the animation of the maze on the screen
+        """
+
+        self.__message = StringContainer.renew % self.__generator.seed
+        self.generate()
+
+    def generate(self) -> None:
+
+        """
+        generates the maze of the current seed and writes the output file,
         so the file always contains the maze on the screen
 
         A problem with the file is not a reason to stop the program,
         the message tells the user about it.
         """
 
-        self.__generator.next_seed()
         if (self.__animated):
             self.animate()
         else:

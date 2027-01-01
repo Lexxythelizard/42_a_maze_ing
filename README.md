@@ -354,16 +354,18 @@ license text stay with it.
 ## Menu
 
 ```
-1. new maze
-2. show / hide shortest path
-3. change wall colours
-4. animation on / off
-5. normal / compact view
-6. quit
+1. NEW maze
+2. (re)new maze
+3. show / hide shortest path
+4. change wall colours
+5. animation on / off
+6. normal / compact view
+7. quit
 ```
 
-- **new maze** uses the next seed and replaces the output file.
-- **animation** displays how the next new maze is generated, it takes about
+- **NEW maze** uses the next seed and replaces the output file.
+- **(re)new maze** generates the current maze once more. Same seed, same maze.
+- **animation** displays how the next maze is generated, it takes about
   five seconds for each size. The terminal has to be big enough for the maze.
 - **compact view** is the default: neighbours share one wall, so 20 x 15 cells
   need 81 x 31 characters. In the normal view each cell has its own four walls
