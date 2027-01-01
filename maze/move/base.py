@@ -5,7 +5,7 @@
 import typing
 from typing import cast
 import abc
-import maze.cells as cell
+from maze.cells import Cell
 import maze.base as blueprint
 import maze.values.constants as const
 
@@ -356,7 +356,7 @@ class BlueprintMazeRunner(abc.ABC):
         return (self.__position)
 
     @property
-    def cell(self) -> cell.Cell:
+    def cell(self) -> Cell:
         return (self.dom._get_cell(self.__position))
 
     def _set_position(self, coord: tuple[int, int]) -> None:

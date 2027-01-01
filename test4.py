@@ -14,7 +14,7 @@ def test_cell_interface_no_colors() -> None:
 
     test: Output
     dom: maze.Maze
-    cell: cells.Cell
+    cell: Cell
 
     dom = maze.Maze((4, 4))
     test = Output(
@@ -72,7 +72,7 @@ def test_cell_interface_colors() -> None:
 
     test: Output
     dom: maze.Maze
-    cell: cells.Cell
+    cell: Cell
 
     dom = maze.Maze((4, 4))
     test = Output(
@@ -253,18 +253,18 @@ def test_maze_interface_no_colors() -> None:
 
     assert (test.dom == dom)
     test.set_frame_blank()
-    assert(test.frame == ctrl_1)
+    assert (test.frame == ctrl_1)
     dom.close_frame()
-    assert(test.frame == ctrl_1)
+    assert (test.frame == ctrl_1)
     test.set_frame_blank()
-    assert(test.frame == ctrl_2)
+    assert (test.frame == ctrl_2)
     dom.close_wall((0, 0), 'south')
     dom.close_wall((1, 1), 'west')
     dom.close_wall((1, 1), 'south')
     dom.close_wall((2, 2), 'north')
-    assert(test.frame == ctrl_2)
+    assert (test.frame == ctrl_2)
     test.set_frame_blank()
-    assert(test.frame == ctrl_3)
+    assert (test.frame == ctrl_3)
 
     print("[O.K.]")
 

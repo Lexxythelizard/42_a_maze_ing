@@ -1,0 +1,5 @@
+# settings for flake8, it finds this file on its own
+
+[flake8]
+# the installed tools are not our code
+extend-exclude = .venv

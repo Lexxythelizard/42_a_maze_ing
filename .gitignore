@@ -1,0 +1,25 @@
+# ------------------------- Python -------------------------
+
+__pycache__/
+*.py[cod]
+
+# ------------------------- caches -------------------------
+
+.mypy_cache/
+.pytest_cache/
+
+# ------------------------- virtual environment -------------------------
+
+.venv/
+
+# ------------------------- build -------------------------
+
+# the .whl is not in this list, because it has to be in the repository
+build/
+*.egg-info/
+mazegen-*.tar.gz
+
+# ------------------------- output -------------------------
+
+# OUTPUT_FILE of the config.txt
+maze.txt
