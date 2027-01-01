@@ -110,7 +110,7 @@ SEED=42
 | `HEIGHT` | integer | 1 - 100 |
 | `ENTRY` | `x,y` | inside of the maze |
 | `EXIT` | `x,y` | inside of the maze, different from `ENTRY` |
-| `OUTPUT_FILE` | file name | not empty, not the config file itself |
+| `OUTPUT_FILE` | file name | not empty, not the config file itself, no `.py` file |
 | `PERFECT` | `True` or `False` | exactly this spelling |
 | `SEED` | integer | optional, 0 or greater |
 

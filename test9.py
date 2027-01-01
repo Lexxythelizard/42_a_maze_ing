@@ -211,7 +211,8 @@ def test_menu() -> None:
 
         # a problem with the file: message, but no crash
         screen = play(generator, os.path.join(folder, "nope", "a"), '1', '7')
-        assert ("Error: " in screen and "seed: 45 " in screen)
+        assert ("Error: can't write OUTPUT_FILE" in screen)
+        assert ("seed: 45 " in screen)
 
     print("[O.K.]")
 

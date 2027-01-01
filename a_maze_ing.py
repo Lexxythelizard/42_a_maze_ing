@@ -36,6 +36,8 @@ class StringContainer:
     error = "Error: %s"
     ft_err = "maze is too small for the 42 pattern (needs at least 9 x 7)"
     overwrite_err = "OUTPUT_FILE is the config file itself, got '%s'"
+    python_err = "OUTPUT_FILE can't be a python file, got '%s'"
+    write_err = "can't write OUTPUT_FILE '%s': %s"
     goodbye = "\nbye :)"
 
 
@@ -55,11 +57,18 @@ def guard_output_file(config_file: str, output_file: str) -> None:
 
     """
     raises ValueError if writing the output would destroy the config file
+    or a python file, e.g. a part of this program
+
+    os.path.realpath() follows links, so a link to a python file is
+    recognized as well.
 
     Comparing the names is not enough: "config.txt" and "./config.txt" or
     a link are different names for the same file. os.path.samefile() knows
     that, but needs two existing files.
     """
+
+    if (os.path.realpath(output_file).lower().endswith(".py")):
+        raise ValueError(StringContainer.python_err % output_file)
 
     if (
         os.path.exists(output_file)
@@ -137,7 +146,15 @@ def run(filename: str) -> None:
         message = StringContainer.error % StringContainer.ft_err
         print_error(StringContainer.ft_err)
 
-    write_output(generator, params["OUTPUT_FILE"])
+    # .strerror is the reason without number and filename
+    try:
+        write_output(generator, params["OUTPUT_FILE"])
+    except OSError as error:
+        raise ValueError(
+            StringContainer.write_err
+            % (params["OUTPUT_FILE"], error.strerror)
+        )
+
     Menu(generator, params["OUTPUT_FILE"], message).run()
 
 

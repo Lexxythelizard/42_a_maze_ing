@@ -35,7 +35,7 @@ class StringContainer:
     item = "%s. %s"
     prompt = "Choice? (1-%d): "
     choice_err = "please choose 1 - %d"
-    write_err = "Error: %s"
+    write_err = "Error: can't write OUTPUT_FILE '%s': %s"
     size_err = "terminal is too small for the animation, needs %d x %d"
     renew = "same seed (%d), same maze"
     goodbye = "bye :)"
@@ -234,7 +234,10 @@ class Menu:
         try:
             write_output(self.__generator, self.__output_file)
         except OSError as error:
-            self.__message = StringContainer.write_err % error
+            self.__message = (
+                StringContainer.write_err
+                % (self.__output_file, error.strerror)
+            )
 
     def animate(self) -> None:
 

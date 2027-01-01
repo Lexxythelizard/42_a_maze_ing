@@ -144,10 +144,26 @@ def test_errors() -> None:
                 read(folder, "config.txt") == to_config({**VALID, **changes})
             )
 
-        assert_error(
-            run_in(folder, {"OUTPUT_FILE": "nope/maze.txt"}), "No such file"
-        )
-        assert_error(run_in(folder, {"OUTPUT_FILE": "."}), "Is a directory")
+        # python files have to survive, even behind a link
+        with open(os.path.join(folder, "code.py"), 'w') as f:
+            f.write("code")
+        os.symlink("code.py", os.path.join(folder, "code.txt"))
+        for name in ["code.py", "./code.py", "code.txt", "new.PY"]:
+            assert_error(
+                run_in(folder, {"OUTPUT_FILE": name}), "be a python file"
+            )
+        assert (read(folder, "code.py") == "code")
+        assert (not os.path.exists(os.path.join(folder, "new.PY")))
+
+        for name, reason in [
+            ("nope/maze.txt", "No such file or directory"),
+            (".", "Is a directory"),
+            ("x" * 300, "File name too long")
+        ]:
+            assert_error(
+                run_in(folder, {"OUTPUT_FILE": name}),
+                "Error: can't write OUTPUT_FILE '%s': %s\n" % (name, reason)
+            )
 
     print("[O.K.]")
 
