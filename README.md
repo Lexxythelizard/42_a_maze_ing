@@ -460,25 +460,70 @@ a_maze_ing/
 
 ## Team and project management
 
+### Goals
+
+- **Modular:** small classes with one job each, which can be combined.
+- **Tangible objects:** we thought in things you could touch, like cells,
+  walls, a worker and a map. A craftsperson should understand the code
+  intuitively ;)
+- **Well documented:** we wanted to stand out from the lean, hacky and barely
+  documented style you often see in school projects.
+- **Priorities:** architecture, cleanliness and practice came first,
+  performance after that.
+
 ### Roles
 
 | login | role |
 |---|---|
-| adamasch | `TODO` |
-| lenivorb | `TODO` |
+| adamasch | planning and ideas for the algorithms, idea and requirements of the `MazeMap`, trying things out, transferring the problems to JavaScript, review of code and tests (especially the `MazeMap`), light supervision |
+| lenivorb | architecture, object classes, implementation, documentation, testing, version control |
 
 ### Planning
 
-`TODO: anticipated planning and how it evolved until the end`
+The plan was to understand the problem first, then to build a solid base and to
+put one module after the other on top of it. This is how it went:
+
+| when | step | difficulty |
+|---|---|---|
+| September 2026 | deconstructing the problem, planning, brainstorming the algorithms | challenging and fun |
+| September 2026 | cells and maze as base of the code | |
+| September 2026 | maze maps, intended for the imperfect maze | hard |
+| September 2026 | movement | |
+| September - October 2026 | terminal output rendered in ASCII, style classes inspired by tkinter | hard |
+| October 2026 | perfect maze | medium |
+| October 2026 | config file validator | |
+| | *from here on together with AI, see [AI usage](#ai-usage)* | |
+| December 2026 | imperfect maze, shortest path, main program, output file | |
+| January 2027 | menu, `Makefile` | |
+| January 2027 | package `mazegen` | uncharted territory |
+
+We tested after each new (sub)module.
+
+The plan changed in one place: the maps were made for the imperfect maze, but
+in the end the `Foreman` did this job without them. So they were dead code
+until the `PathFinder` needed a notebook for its signposts.
 
 ### What worked well and what could be improved
 
-`TODO`
+**Worked well**
+
+- Testing after each (sub)module: new code always had a tested base.
+- Cells and maze first: everything else could be built on top of them.
+- Thinking in objects: `PathFinder` and `Foreman` are just new kinds of a
+  `MazeRunner`, and the maps found a new job without being rewritten.
+
+**Could be improved**
+
+- We built the maps before it was clear how the imperfect maze would use them.
+  Next time we would sketch the algorithm first.
+- Staying consistent in modularity and OOP without overengineering was a
+  balancing act during the whole project (medium).
 
 ### Tools
 
 - git for version control
 - python3 for interpreting and for try out in terminal
+- help() for reading the docstrings of our own classes and of Python
 - flake8 for norming
 - mypy --strict for norming / bug prevention
 - assert for testing
