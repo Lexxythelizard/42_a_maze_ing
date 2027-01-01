@@ -76,6 +76,8 @@ class StyleSheet:
     vi_symbol_default = '*'
     tr_symbol_default = 'O'
     ft_symbol_default = 'X'
+    st_symbol_default = 'S'
+    go_symbol_default = 'G'
 
 
 # ++++++++++++++++++++++++++++ classes ++++++++++++++++++++++++++++
@@ -117,6 +119,8 @@ class CellStyle(CellStyleProto):
         self.set_un_symbol(StyleSheet.un_symbol_default)
         self.set_vi_symbol(StyleSheet.vi_symbol_default)
         self.set_tr_symbol(StyleSheet.tr_symbol_default)
+        self.set_st_symbol(StyleSheet.st_symbol_default)
+        self.set_go_symbol(StyleSheet.go_symbol_default)
 
 
 class MetaStyle(MetaStyleProto):

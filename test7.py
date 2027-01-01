@@ -50,13 +50,15 @@ def run_main(*args: str) -> subprocess.CompletedProcess[str]:
     """
     starts the main program like a user would do it
     but in a temporary folder, so the output file doesn't stay here
+    and without any input, so the menu stops immediately
     """
 
     with tempfile.TemporaryDirectory() as folder:
         return (
             subprocess.run(
                 [sys.executable, os.path.abspath("a_maze_ing.py"), *args],
-                capture_output=True, text=True, cwd=folder
+                capture_output=True, text=True, cwd=folder,
+                stdin=subprocess.DEVNULL
             )
         )
 

@@ -36,7 +36,7 @@ def test_cell_interface_no_colors() -> None:
     )
     dom.close_frame()
     assert (
-        test.frame_interface.cell_interface.get_cell_top(cell) == "+ – +"
+        test.frame_interface.cell_interface.get_cell_top(cell) == "+ - +"
     )
     assert (
         test.frame_interface.cell_interface.get_cell_middle(cell) == "| %s  "
@@ -47,17 +47,17 @@ def test_cell_interface_no_colors() -> None:
     dom.close_wall((0, 0), 'east')
     dom.close_wall((0, 0), 'south')
     assert (
-        test.frame_interface.cell_interface.get_cell_top(cell) == "+ – +"
+        test.frame_interface.cell_interface.get_cell_top(cell) == "+ - +"
     )
     assert (
         test.frame_interface.cell_interface.get_cell_middle(cell) == "| %s |"
     )
     assert (
-        test.frame_interface.cell_interface.get_cell_bottom(cell) == "+ – +"
+        test.frame_interface.cell_interface.get_cell_bottom(cell) == "+ - +"
     )
     cell = dom.cells[0][1]
     assert (
-        test.frame_interface.cell_interface.get_cell_top(cell) == "+ – +"
+        test.frame_interface.cell_interface.get_cell_top(cell) == "+ - +"
     )
     assert (
         test.frame_interface.cell_interface.get_cell_middle(cell) == "| %s  "
@@ -99,7 +99,7 @@ def test_cell_interface_colors() -> None:
     dom.close_frame()
     assert (
         test.frame_interface.cell_interface.get_cell_top(cell, 'green') ==
-        "\033[32m+ – +\033[0m"
+        "\033[32m+ - +\033[0m"
     )
     assert (
         test.frame_interface.cell_interface.get_cell_middle(cell, 'green') ==
@@ -114,7 +114,7 @@ def test_cell_interface_colors() -> None:
     dom.close_wall((0, 0), 'south')
     assert (
         test.frame_interface.cell_interface.get_cell_top(cell, 'green') ==
-        "\033[32m+ – +\033[0m"
+        "\033[32m+ - +\033[0m"
     )
     assert (
         test.frame_interface.cell_interface.get_cell_middle(cell, 'green') ==
@@ -122,7 +122,7 @@ def test_cell_interface_colors() -> None:
     )
     assert (
         test.frame_interface.cell_interface.get_cell_bottom(cell, 'green') ==
-        "\033[32m+ – +\033[0m"
+        "\033[32m+ - +\033[0m"
     )
     print("[O.K.]")
 
@@ -159,7 +159,7 @@ def test_frame_interface_no_colors() -> None:
     dom.close_frame()
     assert (
         test.frame_interface.get_row_top(dom, 0) ==
-        "+ – + + – + + – + + – +\n"
+        "+ - + + - + + - + + - +\n"
     )
     assert (
         test.frame_interface.get_row_middle(dom, 0) ==
@@ -171,7 +171,7 @@ def test_frame_interface_no_colors() -> None:
     )
     assert (
         test.frame_interface.get_row_bottom(dom, 3) ==
-        "+ – + + – + + – + + – +"
+        "+ - + + - + + - + + - +"
     )
     dom.close_wall((1, 1), 'west')
     assert (
@@ -223,7 +223,7 @@ def test_maze_interface_no_colors() -> None:
     ctrl_1 += "  %s     %s     %s     %s  \n"
     ctrl_1 += "+   + +   + +   + +   +"
 
-    ctrl_2 = "+ – + + – + + – + + – +\n"
+    ctrl_2 = "+ - + + - + + - + + - +\n"
     ctrl_2 += "| %s     %s     %s     %s |\n"
     ctrl_2 += "+   + +   + +   + +   +\n"
     ctrl_2 += "+   + +   + +   + +   +\n"
@@ -234,20 +234,20 @@ def test_maze_interface_no_colors() -> None:
     ctrl_2 += "+   + +   + +   + +   +\n"
     ctrl_2 += "+   + +   + +   + +   +\n"
     ctrl_2 += "| %s     %s     %s     %s |\n"
-    ctrl_2 += "+ – + + – + + – + + – +"
+    ctrl_2 += "+ - + + - + + - + + - +"
 
-    ctrl_3 = "+ – + + – + + – + + – +\n"
+    ctrl_3 = "+ - + + - + + - + + - +\n"
     ctrl_3 += "| %s     %s     %s     %s |\n"
-    ctrl_3 += "+ – + +   + +   + +   +\n"
-    ctrl_3 += "+ – + +   + +   + +   +\n"
+    ctrl_3 += "+ - + +   + +   + +   +\n"
+    ctrl_3 += "+ - + +   + +   + +   +\n"
     ctrl_3 += "| %s | | %s     %s     %s |\n"
-    ctrl_3 += "+   + + – + + – + +   +\n"
-    ctrl_3 += "+   + + – + + – + +   +\n"
+    ctrl_3 += "+   + + - + + - + +   +\n"
+    ctrl_3 += "+   + + - + + - + +   +\n"
     ctrl_3 += "| %s     %s     %s     %s |\n"
     ctrl_3 += "+   + +   + +   + +   +\n"
     ctrl_3 += "+   + +   + +   + +   +\n"
     ctrl_3 += "| %s     %s     %s     %s |\n"
-    ctrl_3 += "+ – + + – + + – + + – +"
+    ctrl_3 += "+ - + + - + + - + + - +"
 
     print("test MazeInterface no colors :\t\t\t", end='')
 

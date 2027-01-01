@@ -16,6 +16,7 @@ class StringContainer:
     size_err += ", got (%d, %d)"
     cell_err = "Error: Expected instance of Cell got %s instead"
     str_err = "Error: Expected str got %s instead"
+    len_err = "Error: Expected a single character, got '%s'"
 
     coord_type_err_0 = "Error: Expected tuple[int, int], got %s"
     coord_type_err_1 = "Error: Expected tuple[int, int], got tuple[%s, %s]"
@@ -118,6 +119,8 @@ class CellStyleProto(abc.ABC):
     __un_symbol: str
     __vi_symbol: str
     __tr_symbol: str
+    __st_symbol: str
+    __go_symbol: str
 
     @abc.abstractmethod
     def __init__(self, key: str) -> None:
@@ -163,6 +166,14 @@ class CellStyleProto(abc.ABC):
     def tr_symbol(self) -> str:
         return (self.__tr_symbol)
 
+    @property
+    def st_symbol(self) -> str:
+        return (self.__st_symbol)
+
+    @property
+    def go_symbol(self) -> str:
+        return (self.__go_symbol)
+
     def set_ft_symbol(self, symbol: str) -> None:
         """
         DOC
@@ -206,6 +217,30 @@ class CellStyleProto(abc.ABC):
             raise ValueError("[Spaceholder]")
 
         self.__tr_symbol = symbol
+
+    def set_st_symbol(self, symbol: str) -> None:
+        """
+        sets the symbol for the start of the maze
+        raises TypeError or ValueError if it is not a single character
+        """
+        if (not isinstance(symbol, str)):
+            raise TypeError(StringContainer.str_err % type(symbol))
+        if (len(symbol) != 1):
+            raise ValueError(StringContainer.len_err % symbol)
+
+        self.__st_symbol = symbol
+
+    def set_go_symbol(self, symbol: str) -> None:
+        """
+        sets the symbol for the goal of the maze
+        raises TypeError or ValueError if it is not a single character
+        """
+        if (not isinstance(symbol, str)):
+            raise TypeError(StringContainer.str_err % type(symbol))
+        if (len(symbol) != 1):
+            raise ValueError(StringContainer.len_err % symbol)
+
+        self.__go_symbol = symbol
 
     def _set_name(self, key: str) -> None:
         """

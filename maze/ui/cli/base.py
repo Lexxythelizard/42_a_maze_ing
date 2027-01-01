@@ -2,12 +2,12 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
-import typing
 import abc
 import maze.cells as cells
 import maze.ui.cli.styles as style
 from maze.cells import FourtyTwoCell
 from maze.obj import Maze
+from maze.ui.cli.styles.base import MetaStyleProto
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 
@@ -57,10 +57,10 @@ class CLIContainer:
     space = ' '
     wall_corner = '+'
     wall_vertical = '|'
-    wall_horizontal = '–'
+    wall_horizontal = '-'
     wall_none = ' '
 
-    wall_hori = "+ – +"
+    wall_hori = "+ - +"
     prot_vert = "| x |"
 
     horizontal = "%s %s %s" % (wall_corner, "%s", wall_corner)
@@ -83,9 +83,9 @@ class CellInterface(abc.ABC):
 
     line\\cell   open cell:            close cell:
 
-    top:         +   +$                + – +$
+    top:         +   +$                + - +$
     middle:        %s  $               | %s |$
-    bottom:      +   +$                + – +$
+    bottom:      +   +$                + - +$
     ------------------------------------------------------------
     the specifier in the middle is meant to be used to fill it with
     any single character incl space which symbolized visited/unvisited/42
@@ -100,7 +100,7 @@ class CellInterface(abc.ABC):
         TOP:
         open:   +   +
 
-        closed: + – +
+        closed: + - +
         """
 
         wall_chr: str
@@ -158,7 +158,7 @@ class CellInterface(abc.ABC):
         BOTTOM:
         open:   +   +
 
-        closed: + – +
+        closed: + - +
         """
 
         wall_chr: str
@@ -338,6 +338,169 @@ class FrameInterface(abc.ABC):
         return (frame)
 
 
+class CompactFrame(FrameInterface):
+
+    """
+    CompactFrame is another way to draw the frame: neighbours share one
+    wall instead of having their own one. It is made for big mazes and
+    small terminals and can replace the FrameInterface at any time.
+
+    20 x 15 cells need:
+        FrameInterface:     119 columns, 45 lines
+        CompactFrame:        81 columns, 31 lines
+    ------------------------------------------------------------
+    example with 2 x 2 cells:
+
+    wall line 0:     +---+---+$
+    cell line 0:     | %s   %s |$
+    wall line 1:     +---+   +$
+    cell line 1:     | %s   %s |$
+    wall line 2:     +---+---+
+    ------------------------------------------------------------
+    It is enough to draw the north and the west wall of each cell, because
+    the south wall of a cell is the north wall of the cell below
+    (.open_wall() and .close_wall() of Maze always change both sides).
+    Just the south and the east wall of the frame have to be added.
+
+    A wall or corner which touches a 42 cell gets the color of the 42.
+    """
+
+    @staticmethod
+    def paint(
+        text: str,
+        maze: Maze,
+        neighbours: list[tuple[int, int]],
+        re_color: str,
+        ft_color: str
+    ) -> str:
+
+        """
+        colors a wall or a corner, blank if the color is an empty string
+
+        param neighbours:
+            coords of all cells touching it, coords outside of the maze
+            are allowed and get ignored
+        """
+
+        color: str
+
+        color = re_color
+        for x, y in neighbours:
+            if (
+                maze.validate_coord((x, y))
+                and isinstance(maze.cells[x][y], FourtyTwoCell)
+            ):
+                color = ft_color
+
+        if (not color):
+            return (text)
+        return (
+            CLIContainer.colors[color] + text + CLIContainer.colors['reset']
+        )
+
+    @classmethod
+    def get_wall_line(
+        cls, maze: Maze, row: int, re_color: str = '', ft_color: str = ''
+    ) -> str:
+
+        """
+        gets the line with the north walls of a row
+
+        there is one more wall line than rows: if row is .height, it
+        contains the south walls of the last row
+        """
+
+        line: str
+        is_closed: bool
+
+        line = ''
+        for x in range(maze.width + 1):
+
+            # up to four cells touch a corner
+            line += cls.paint(
+                CLIContainer.wall_corner, maze,
+                [(x - 1, row - 1), (x, row - 1), (x - 1, row), (x, row)],
+                re_color, ft_color
+            )
+
+            # the last corner has no wall on its right side
+            if (x == maze.width):
+                break
+
+            if (row < maze.height):
+                is_closed = maze.cells[x][row].north_wall
+            else:
+                is_closed = maze.cells[x][row - 1].south_wall
+            line += cls.paint(
+                (
+                    CLIContainer.wall_horizontal
+                    if is_closed else CLIContainer.wall_none
+                ) * 3,
+                maze, [(x, row - 1), (x, row)], re_color, ft_color
+            )
+
+        return (line)
+
+    @classmethod
+    def get_cell_line(
+        cls, maze: Maze, row: int, re_color: str = '', ft_color: str = ''
+    ) -> str:
+
+        """
+        gets the line with the west walls and the specifiers of a row
+        and the east wall of the last cell
+        """
+
+        line: str
+        is_closed: bool
+
+        line = ''
+        for x in range(maze.width + 1):
+
+            if (x < maze.width):
+                is_closed = maze.cells[x][row].west_wall
+            else:
+                is_closed = maze.cells[x - 1][row].east_wall
+            line += cls.paint(
+                (
+                    CLIContainer.wall_vertical
+                    if is_closed else CLIContainer.wall_none
+                ),
+                maze, [(x - 1, row), (x, row)], re_color, ft_color
+            )
+
+            if (x < maze.width):
+                line += " %s "
+
+        return (line)
+
+    @classmethod
+    def get_frame(cls, maze: Maze, re_color: str, ft_color: str) -> str:
+
+        """
+        gets the whole frame, wall lines and cell lines take turns
+        specifiers are always blank
+        """
+
+        lines: list[str]
+
+        lines = []
+        for y in range(maze.height):
+            lines.append(cls.get_wall_line(maze, y, re_color, ft_color))
+            lines.append(cls.get_cell_line(maze, y, re_color, ft_color))
+        lines.append(cls.get_wall_line(maze, maze.height, re_color, ft_color))
+        return ('\n'.join(lines))
+
+    @classmethod
+    def get_frame_one_color(cls, maze: Maze, color: str = '') -> str:
+
+        """
+        gets a uni-colored frame - blank by default
+        """
+
+        return (cls.get_frame(maze, color, color))
+
+
 class MazeInterface(abc.ABC):
 
     """
@@ -356,7 +519,7 @@ class MazeInterface(abc.ABC):
     __dom: Maze
     __frame_interface: type[FrameInterface] = FrameInterface
     __frame: str
-    __settings: typing.Any
+    __settings: MetaStyleProto
 
     def __init__(
         self,
@@ -393,7 +556,7 @@ class MazeInterface(abc.ABC):
         return (self.__dom.width, self.__dom.height)
 
     @property
-    def settings(self) -> typing.Any:
+    def settings(self) -> MetaStyleProto:
         return (self.__settings)
 
     def set_frame_blank(self) -> None:
@@ -434,3 +597,12 @@ class MazeInterface(abc.ABC):
 
         # TODO: implement guard
         self.__settings = style.MetaStyle(style_name)
+
+    def set_compact(self, compact: bool = True) -> None:
+
+        """
+        switches between the normal and the compact view
+        works like .set_style(): call .set_frame() afterwards
+        """
+
+        self.__frame_interface = CompactFrame if compact else FrameInterface

@@ -2,7 +2,7 @@
 
 """
 Main program: reads a config file, generates a maze, writes it to the
-output file and displays it.
+output file and starts the interactive menu.
 
     python3 a_maze_ing.py config.txt
 """
@@ -13,16 +13,16 @@ import os
 import random
 import sys
 import typing
-import maze.ui as ui
 from base import MazeGenInputValidator
 from maze.generate import MazeGenerator
+from maze.output import write_output
+from maze.ui import Menu
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 
 
 class Settings:
 
-    style = "greenred"
     # if there is no SEED in the config file: 0 - 999999
     random_seeds = 1000000
 
@@ -35,13 +35,8 @@ class StringContainer:
     usage = "usage: python3 a_maze_ing.py <config file>"
     error = "Error: %s"
     ft_err = "maze is too small for the 42 pattern (needs at least 9 x 7)"
-    stats = "size: %d x %d    seed: %d    %s    shortest path: %d steps"
     overwrite_err = "OUTPUT_FILE is the config file itself, got '%s'"
     goodbye = "\nbye :)"
-
-    # maze, blank line, entry, exit, shortest path
-    # each line has to end with a newline, even the last one
-    output = "%s\n\n%d,%d\n%d,%d\n%s\n"
 
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
@@ -121,90 +116,29 @@ def create_generator(params: dict[str, typing.Any]) -> MazeGenerator:
     )
 
 
-def format_output(generator: MazeGenerator) -> str:
-
-    """
-    returns the content of the output file as the subject asks for it:
-
-        9515...     one hexadecimal digit per cell, one line per row
-        ac2a...
-                    blank line
-        0,0         entry
-        19,14       exit
-        EESSW...    shortest path
-
-    str(dom) already is the first part, just without the last newline
-    """
-
-    return (
-        StringContainer.output % (
-            generator.dom,
-            *generator.dom.start,
-            *generator.dom.goal,
-            generator.path
-        )
-    )
-
-
-def write_output(generator: MazeGenerator, filename: str) -> None:
-
-    """
-    writes the current maze to the output file
-    an existing file gets replaced, so it always contains just one maze
-
-    raises OSError if it is not possible to write the file
-
-    NOTE:
-    call .generate() first, otherwise there is no entry, exit and path
-    """
-
-    with open(filename, 'w') as f:
-        f.write(format_output(generator))
-
-
-def display(generator: MazeGenerator) -> None:
-
-    """
-    prints the maze with its shortest path and a line with its stats
-    """
-
-    cli: ui.CLIOutput
-
-    cli = ui.CLIOutput(generator.dom)
-    cli.set_style(Settings.style)
-    cli.set_frame()
-    print(cli.get_maze_output())
-    print(
-        StringContainer.stats % (
-            *generator.dom.size,
-            generator.seed,
-            "perfect" if generator.perfect else "imperfect",
-            len(generator.path)
-        )
-    )
-
-
 def run(filename: str) -> None:
 
     """
-    the whole program in the right order: load, generate, write, display
+    the whole program in the right order: load, generate, write, menu
     """
 
     params: dict[str, typing.Any]
     generator: MazeGenerator
+    message: str
 
     params = load_config(filename)
     generator = create_generator(params)
     generator.generate()
 
     # just a message, the maze is fine without the 42
+    # the menu shows it again, because it clears the screen
+    message = ''
     if (not generator.has_fourty_two):
+        message = StringContainer.error % StringContainer.ft_err
         print_error(StringContainer.ft_err)
 
     write_output(generator, params["OUTPUT_FILE"])
-    display(generator)
-    # TODO: interactive menu (.regenerate() + write_output(),
-    #       show / hide path, colours)
+    Menu(generator, params["OUTPUT_FILE"], message).run()
 
 
 def main() -> int:

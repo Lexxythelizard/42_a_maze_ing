@@ -30,8 +30,9 @@ The project is still under construction:
 - [x] main program `a_maze_ing.py` and default config file
 - [x] shortest path from entry to exit
 - [x] output file
-- [ ] interactive menu (new maze, show / hide path, change colours)
-- [ ] `Makefile`, `LICENSE.md` and the pip package `mazegen-*`
+- [x] interactive menu (new maze, show / hide path, change colours, animation)
+- [x] pip package `mazegen-*` and `LICENSE.md`
+- [ ] `Makefile`
 
 
 ## Instructions
@@ -49,15 +50,16 @@ python3 a_maze_ing.py config.txt
 ```
 
 The only argument is the name of the config file. The maze gets written to
-the [output file](#output-file) and displayed with its shortest path. If something is wrong, the program prints one line with the
-reason and stops with exit code 1.
+the [output file](#output-file) and displayed above the [menu](#menu). If
+something is wrong, the program prints one line with the reason and stops with
+exit code 1.
 
 `TODO: add the commands of the Makefile as soon as it exists`
 
 ### Tests
 
 ```bash
-for i in 0 1 2 3 4 5 6 7 8; do python3 test$i.py; done
+for i in 0 1 2 3 4 5 6 7 8 9; do python3 test$i.py; done
 ```
 
 | file | tests |
@@ -71,12 +73,13 @@ for i in 0 1 2 3 4 5 6 7 8; do python3 test$i.py; done
 | `test6.py` | shortest path |
 | `test7.py` | main program, config files and `MazeGenerator` |
 | `test8.py` | output file |
+| `test9.py` | menu, symbols, compact view and animation |
 
 ### Check the code
 
 ```bash
-flake8 maze base.py a_maze_ing.py
-mypy --strict maze base.py a_maze_ing.py
+flake8 maze mazegen base.py a_maze_ing.py
+mypy --strict maze mazegen base.py a_maze_ing.py
 ```
 
 ---
@@ -209,29 +212,59 @@ returned. The signposts are stored in the `RelativeMazeMap` of the goal.
 
 ## Reusable code
 
-The package `./maze` is independent from the rest of the project. It can be
-imported by any other project and needs nothing but the standard library.
+The maze generator can be reused in other projects. It is available as the
+package `mazegen` in a single file at the root of this repository:
+`mazegen-1.0.0-py3-none-any.whl`. It needs nothing but the standard library.
 
-`TODO: update as soon as the package mazegen-* exists`
+`mazegen` is just the front door to `MazeGenerator`, the code itself is in
+`./maze`. The package contains everything of it except `./maze/ui`: menu and
+terminal output belong to the main program.
+
+### Install the package
+
+```bash
+pip install mazegen-1.0.0-py3-none-any.whl
+```
+
+### Build the package
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install build
+python -m build --outdir .
+pip install --force-reinstall mazegen-1.0.0-py3-none-any.whl
+```
+
+This needs an internet connection and creates a `.whl` and a `.tar.gz`, one of
+them is enough. Start Python in another folder to try the installed package,
+otherwise it takes the local `./maze`. Build it again after each change in
+`./maze` or `./mazegen`.
 
 ### Generate a maze
 
 ```python
-import maze.ui as ui
-from maze.generate import MazeGenerator
+from mazegen import MazeGenerator
 
-# custom parameters
-generator = MazeGenerator(
-    size=(20, 15), entry=(0, 0), exit=(19, 14), perfect=False, seed=42
-)
+generator = MazeGenerator(size=(20, 15), entry=(0, 0), exit=(19, 14))
 generator.generate()
-
-# display it
-cli = ui.CLIOutput(generator.dom)
-cli.set_style("greenred")
-cli.set_frame()
-print(cli.get_maze_output())
+print(generator.dom)
 ```
+
+### Custom parameters
+
+```python
+generator = MazeGenerator(
+    size=(20, 15), entry=(0, 0), exit=(19, 14), perfect=True, seed=42
+)
+```
+
+| parameter | value | default |
+|---|---|---|
+| `size` | `(width, height)` in cells | required |
+| `entry`, `exit` | `(x, y)`, `(0, 0)` is the upper left corner | required |
+| `perfect` | `True`: exactly one way between two cells, `False`: loops | `False` |
+| `seed` | integer | `0` |
 
 The same size, seed and mode always lead to the same maze, no matter where entry
 and exit are. `.regenerate()` creates another maze with the next seed.
@@ -269,6 +302,28 @@ print(generator.path)       # for example "EESSW..."
 The cells of the path are marked as visited. `generator.dom.set_unvisit_all()`
 hides the path, `generator.solve()` shows it again.
 
+### Write the output file
+
+```python
+from maze.output import write_output
+
+write_output(generator, "maze.txt")
+```
+
+### Display a maze
+
+`./maze/ui` is not part of the package, so this works just inside of this
+repository:
+
+```python
+import maze.ui as ui
+
+cli = ui.CLIOutput(generator.dom)
+cli.set_style("greenred")
+cli.set_frame()
+print(cli.get_maze_output())
+```
+
 ### Validate a config file
 
 `MazeGenInputValidator` in `./base.py` can be used on its own. Call the methods
@@ -288,6 +343,39 @@ else:
     print(Validator.error)      # the reason, for example "WIDTH is missing"
 ```
 
+### License
+
+The code is published under the [MIT License](LICENSE.md). Everybody may use,
+change and share it, also in later projects, as long as the copyright and the
+license text stay with it.
+
+---
+
+## Menu
+
+```
+1. new maze
+2. show / hide shortest path
+3. change wall colours
+4. animation on / off
+5. normal / compact view
+6. quit
+```
+
+- **new maze** uses the next seed and replaces the output file.
+- **animation** displays how the next new maze is generated, it takes about
+  five seconds for each size. The terminal has to be big enough for the maze.
+- **compact view** is the default: neighbours share one wall, so 20 x 15 cells
+  need 81 x 31 characters. In the normal view each cell has its own four walls
+  and the same maze needs 119 x 45.
+
+| symbol | meaning |
+|---|---|
+| `S` | entry (start) |
+| `G` | exit (goal) |
+| `*` | shortest path |
+| `X` | cell of the "42" |
+
 ---
 
 ## Display options
@@ -296,7 +384,10 @@ The colours of the walls and of the "42" can be combined:
 `.set_style("<walls><42>")`, for example `"greenred"` or `"blueyellow"`.
 
 Available colours are `red`, `green`, `blue` and `yellow`. `"default"` uses no
-colours. Call `.set_frame()` after changing the style.
+colours. `S`, `G` and `*` have the colour of the "42".
+
+`.set_compact(True)` selects the compact view. Call `.set_frame()` after changing
+the style or the view. `.get_maze_output(show_path=False)` hides the path.
 
 ---
 
@@ -315,7 +406,8 @@ colours. Call `.set_frame()` after changing the style.
 | `PathFinder` | a `MazeRunner` who finds the shortest path |
 | `RelativeMazeMap` | directions seen from one cell, notebook of the `PathFinder` |
 | `MazeMap` | keeps a `RelativeMazeMap` for each cell |
-| `CLIOutput` | draws the maze in the terminal |
+| `CLIOutput` | turns the maze into a string for the terminal |
+| `Menu` | asks the user what to do, draws and animates the maze |
 | `MazeGenInputValidator` | checks and reads the config file |
 
 ### Tree
@@ -323,11 +415,15 @@ colours. Call `.set_frame()` after changing the style.
 ```
 a_maze_ing/
 ├── README.md
+├── LICENSE.md             MIT License
+├── pyproject.toml         how to build the package
+├── mazegen-1.0.0-py3-none-any.whl
 ├── a_maze_ing.py           main program
 ├── config.txt              default config file
 ├── base.py                 config file validator
 ├── test_config.txt         example for a config file
-├── test0.py ... test8.py
+├── test0.py ... test9.py
+├── mazegen/               front door of the package, short documentation
 └── maze/
     ├── base.py, obj.py     Maze
     ├── cells/              RegularCell, FourtyTwoCell
@@ -335,10 +431,12 @@ a_maze_ing/
     ├── generate/           MazeGenerator
     ├── map/                RelativeMazeMap, MazeMap
     ├── move/               MazeRunner
+    ├── output/             output file
     ├── solve/              PathFinder
     ├── ui/
-    │   └── cli/            CLIOutput
-    │       └── styles/     colours and symbols
+    │   ├── cli/            CLIOutput
+    │   │   └── styles/     colours and symbols
+    │   └── menu/           Menu
     └── values/             directions and the "42" pattern
 ```
 
@@ -409,6 +507,8 @@ After that we used Claude (Anthropic) for the following tasks:
 | shortest path | `PathFinder`, `test6.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
 | main program | `a_maze_ing.py`, `config.txt`, `MazeGenerator`, error messages in `base.py`, `test7.py` | suggested the structure in pseudocode, wrote the code and the tests |
 | output file | `guard_output_file()`, `format_output()`, `write_output()`, `test8.py` | wrote the code and the tests, the idea to insert `str(maze)` into a template was ours |
+| menu | `Menu`, `CompactFrame`, symbols and hidden path in `CLIOutput`, `test9.py` | suggested the structure in pseudocode, wrote the code and the tests |
+| package | `mazegen/`, `pyproject.toml`, `LICENSE.md` | compared licenses and suggested the structure, wrote the files |
 | documentation | `README.md`, commit messages | wrote drafts |
 
 The design of the imperfect maze was developed together. These ideas were ours:

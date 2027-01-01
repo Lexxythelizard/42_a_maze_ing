@@ -6,8 +6,8 @@ import os
 import subprocess
 import sys
 import tempfile
-from a_maze_ing import format_output
 from maze.generate import MazeGenerator
+from maze.output import format_output
 from test7 import VALID, assert_error, to_config
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
@@ -31,7 +31,8 @@ def run_in(
     return (
         subprocess.run(
             [sys.executable, os.path.abspath("a_maze_ing.py"), "config.txt"],
-            capture_output=True, text=True, cwd=folder
+            capture_output=True, text=True, cwd=folder,
+            stdin=subprocess.DEVNULL
         )
     )
 
