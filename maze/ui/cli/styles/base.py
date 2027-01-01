@@ -21,6 +21,7 @@ class StringContainer:
     size_err += ", got (%d, %d)"
     cell_err = "Error: Expected instance of Cell got %s instead"
     str_err = "Error: Expected str got %s instead"
+    style_err = "Error: Expected a style, got %s instead"
     len_err = "Error: Expected a single character, got '%s'"
 
     coord_type_err_0 = "Error: Expected tuple[int, int], got %s"
@@ -437,16 +438,20 @@ class MetaStyleProto(abc.ABC):
 
         """
         stores the style of the walls
+        raises TypeError if wall_style is not a style for walls
         """
 
-        # TODO: implement guard
+        if (not isinstance(wall_style, WallStyleProto)):
+            raise TypeError(StringContainer.style_err % type(wall_style))
         self.__wall = wall_style
 
     def _set_cell(self, cell_style: CellStyleProto) -> None:
 
         """
         stores the style of the symbols inside of the cells
+        raises TypeError if cell_style is not a style for cells
         """
 
-        # TODO: implement guard
+        if (not isinstance(cell_style, CellStyleProto)):
+            raise TypeError(StringContainer.style_err % type(cell_style))
         self.__cell = cell_style

@@ -2,18 +2,29 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
-# import maze
-# import maze.ui as ui
-# from maze.cells import Cell
-# import typing
 import random
 import maze.base as blueprint
 from maze.construct.base import MazeDrill
 from maze.construct.foreman import Foreman
 from maze.move import MazeRunner
-# from maze.values.constants import Directions
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
+
+# ---------------------------- strings ----------------------------
+
+
+class StringContainer:
+
+    """
+    contains the texts of all error messages of this module
+    '%s' and '%d' get filled when the error is raised
+    """
+
+    seed_type_err = "Error: Expected int as seed, got %s instead"
+
+
+# ---------------------------- sniggle ----------------------------
+
 
 # ++++++++++++++++++++++++++++ classes ++++++++++++++++++++++++++++
 
@@ -123,8 +134,12 @@ class ConstructionWorker(MazeRunner, MazeDrill):
         """
         sets seed value to seed and restarts the random generator with it
         same seed --> same maze
+
+        raises TypeError if seed is not an integer
         """
-        # TODO: Implement Guard
+
+        if (not isinstance(seed, int)):
+            raise TypeError(StringContainer.seed_type_err % type(seed))
         self.__seed = seed
         self.__rng = random.Random(seed)
 

@@ -60,6 +60,7 @@ exit code 1.
 | `make run` | starts the program with `config.txt` |
 | `make run Config=my_config.txt` | starts it with another config file |
 | `make debug` | starts it with the debugger `pdb` |
+| `make test` | runs all the tests, takes about 20 seconds |
 | `make lint` | checks the code with `flake8` and `mypy` |
 | `make lint-strict` | the same with `mypy --strict` |
 | `make build` | builds the package `mazegen-*.whl` |
@@ -73,21 +74,22 @@ missing.
 ### Tests
 
 ```bash
-for i in 0 1 2 3 4 5 6 7 8 9; do python3 test$i.py; done
+make test                       # all of them
+python3 -m tests.test_cells     # just one file
 ```
 
 | file | tests |
 |---|---|
-| `test0.py` | cells |
-| `test1.py` | maze, frame and "42" |
-| `test2.py` | maze maps |
-| `test3.py` | movement |
-| `test4.py` | terminal output |
-| `test5.py` | imperfect maze and `Foreman` |
-| `test6.py` | shortest path |
-| `test7.py` | main program, config files and `MazeGenerator` |
-| `test8.py` | output file |
-| `test9.py` | menu, symbols, compact view and animation |
+| `tests/test_cells.py` | cells |
+| `tests/test_maze.py` | maze, frame and "42" |
+| `tests/test_map.py` | maze maps |
+| `tests/test_move.py` | movement |
+| `tests/test_cli.py` | terminal output |
+| `tests/test_imperfect.py` | imperfect maze and `Foreman` |
+| `tests/test_pathfinder.py` | shortest path |
+| `tests/test_main.py` | main program, config files and `MazeGenerator` |
+| `tests/test_output.py` | output file |
+| `tests/test_menu.py` | menu, symbols, compact view and animation |
 
 ### Explore the code
 
@@ -108,8 +110,8 @@ in the order in which we suggest to read them.
 ### Check the code
 
 ```bash
-flake8 maze mazegen base.py a_maze_ing.py
-mypy --strict maze mazegen base.py a_maze_ing.py
+make lint
+make lint-strict
 ```
 
 ---
@@ -455,7 +457,7 @@ a_maze_ing/
 ├── config.txt              default config file
 ├── base.py                 config file validator
 ├── doc.py                  guide through the code
-├── test0.py ... test9.py
+├── tests/                  one test file per module
 ├── mazegen/               front door of the package, short documentation
 └── maze/
     ├── base.py, obj.py     Maze
@@ -581,12 +583,14 @@ After that we used Claude (Anthropic) for the following tasks:
 | code review | whole code | listed bugs and missing parts |
 | bug fixes | `base.py`, `maze/construct/obj.py`, `maze/move/base.py`, `maze/ui/cli/`, `maze/values/constants.py` | fixed the bugs of this list, for example seeds which nearly always led to the same mazes |
 | brainstorming | imperfect maze | explained and compared strategies in pseudocode |
-| implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `test5.py` | wrote the code and the tests |
-| shortest path | `PathFinder`, `test6.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
-| main program | `a_maze_ing.py`, `config.txt`, `MazeGenerator`, error messages in `base.py`, `test7.py` | suggested the structure in pseudocode, wrote the code and the tests |
-| output file | `guard_output_file()`, `format_output()`, `write_output()`, `test8.py` | wrote the code and the tests, the idea to insert `str(maze)` into a template was ours |
-| menu | `Menu`, `CompactFrame`, symbols and hidden path in `CLIOutput`, `test9.py` | suggested the structure in pseudocode, wrote the code and the tests |
+| implementation | `Foreman`, `.init_tear_down()`, `.tear_down_perfection()`, `tests/test_imperfect.py` | wrote the code and the tests |
+| shortest path | `PathFinder`, `tests/test_pathfinder.py` | suggested the algorithm in pseudocode, wrote the code and the tests |
+| main program | `a_maze_ing.py`, `config.txt`, `MazeGenerator`, error messages in `base.py`, `tests/test_main.py` | suggested the structure in pseudocode, wrote the code and the tests |
+| output file | `guard_output_file()`, `format_output()`, `write_output()`, `tests/test_output.py` | wrote the code and the tests, the idea to insert `str(maze)` into a template was ours |
+| menu | `Menu`, `CompactFrame`, symbols and hidden path in `CLIOutput`, `tests/test_menu.py` | suggested the structure in pseudocode, wrote the code and the tests |
 | package | `mazegen/`, `pyproject.toml`, `LICENSE.md` | compared licenses and suggested the structure, wrote the files |
+| input guards | `maze/move/`, `maze/construct/obj.py`, `maze/ui/cli/`, `tests/test_move.py`, `tests/test_cli.py` | added missing checks with error messages, wrote the tests |
+| tidying up | `tests/` | moved the tests into a package |
 | build automation | `Makefile`, `.gitignore`, `.flake8` | wrote the files |
 | documentation | `README.md`, commit messages, missing docstrings and error messages | wrote drafts |
 | code guide | `doc.py` | extended our first version: more classes, code and tests |

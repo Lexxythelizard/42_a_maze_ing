@@ -78,7 +78,7 @@ class Orientation(abc.ABC):
         if neighbour exists
         valid directions are:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        if invalid input: raise error
+        raises ValueError if the direction is invalid
         """
 
         x1: int
@@ -91,6 +91,7 @@ class Orientation(abc.ABC):
         neighbours = list()
 
         x1, y1 = coord
+        const.Directions.guard_direction(direction)
         x2, y2 = const.Directions.relative_directions[direction]
         neighbour_coord = (x1 + x2, y1 + y2)
         if (maze.validate_coord(neighbour_coord)):
@@ -195,7 +196,7 @@ class Orientation(abc.ABC):
 
         valid directions are:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        if invalid input: return 0
+        raises ValueError if the direction is invalid
         """
 
         x: int
@@ -203,7 +204,7 @@ class Orientation(abc.ABC):
         relative_direction: tuple[int, int]
         neighbour_coord: tuple[int, int]
 
-        # TODO: implement guard...
+        const.Directions.guard_direction(direction)
         relative_direction = const.Directions.relative_directions[direction]
         neighbour_coord = cast(
             tuple[int, int],
@@ -297,12 +298,13 @@ class Orientation(abc.ABC):
         takes coords (x, y) and returns the coords of its hypothetical
         neighbour to the [direction] indepentently from their existence
         return -> (x1 + x2, y1 + y2)
+        raises ValueError if the direction is invalid
         """
 
         relative_direction: tuple[int, int]
         neighbour_coord: tuple[int, int]
 
-        # TODO: implement guard...
+        const.Directions.guard_direction(direction)
         relative_direction = const.Directions.relative_directions[direction]
         neighbour_coord = cast(
             tuple[int, int],
@@ -353,16 +355,16 @@ class BlueprintMazeRunner(abc.ABC):
         param position:
             coord of the first cell, upper left corner by default
 
-        raises TypeError if position is not a coord
+        raises TypeError if dom is not a maze or position is not a coord
         raises IndexError if position is outside of the maze
         """
 
-        # TODO: implement dom guard
-        # TODO: implement coord guard
+        if (not isinstance(dom, blueprint.BlueprintMaze)):
+            raise TypeError(StringContainer.maze_type_err % type(dom))
 
         self.__dom = dom
-        self.__position = position
-        self.__dom._get_cell(self.__position).visit()
+        self._set_position(position)
+        self.cell.visit()
 
     @property
     def dom(self) -> blueprint.BlueprintMaze:
@@ -395,11 +397,16 @@ class BlueprintMazeRunner(abc.ABC):
 
         """
         jumps to coord, no matter if there are walls in between
-        neither checks the coord nor sets the cell to visited
-        use .move() for walking instead
+        doesn't set the cell to visited, use .move() for walking instead
+
+        raises TypeError if coord is not a coord
+        raises IndexError if coord is outside of the maze
         """
 
-        # TODO: implement guard
+        self.__dom._guard_coord_type(coord)
+        self.__dom._guard_coord_val(
+            coord, self.__dom.width, self.__dom.height
+        )
         self.__position = coord
 
     def is_open_east(self) -> bool:
@@ -451,12 +458,12 @@ class BlueprintMazeRunner(abc.ABC):
 
         direction have to be:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        raises KeyError if the direction is invalid
+        raises ValueError if the direction is invalid
         """
 
         side: int
 
-        # TODO: implement guard
+        const.Directions.guard_direction(direction)
         side = const.Directions.directions[direction]
         return (not bool(int(self.cell) & side))
 

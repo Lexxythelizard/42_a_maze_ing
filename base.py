@@ -4,107 +4,10 @@
 
 import typing
 import abc
-# import maze.cells as cell
-# from maze.values.constants import Directions
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 
-# ---------------------------- strings ----------------------------
-
-
-class StringContainer:
-
-    """
-    contains the texts of all error messages of this module
-    '%s' and '%d' get filled when the error is raised
-    """
-
-    coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
-    size_err = "Error: Size (width, height) must be greater than 0"
-    size_err += ", got (%d, %d)"
-    cell_err = "Error: Expected instance of Cell got %s instead"
-
-    coord_type_err_0 = "Error: Expected tuple[int, int], got %s"
-    coord_type_err_1 = "Error: Expected tuple[int, int], got tuple[%s, %s]"
-
-
-# ---------------------------- sniggle ----------------------------
-
-
 # ++++++++++++++++++++++++++++ classes ++++++++++++++++++++++++++++
-
-
-class BlueprintMazeGen(abc.ABC):
-
-    """
-    First draft of a maze generator, not used by the program.
-    Its job is done by MazeGenerator in ./maze/generate
-    """
-
-    __width: int
-    __height: int
-    __entry_coord: tuple[int, int]
-    __exit_coord: tuple[int, int]
-    __outputfile_name: str
-    __is_perfect: bool
-
-    @property
-    def is_perfect(self) -> bool:
-
-        """
-        returns True if there should be exactly one way between two cells
-        """
-
-        return (self.__is_perfect)
-
-    def __init__(
-        self,
-        width: int,
-        height: int,
-        entry_coord: tuple[int, int],
-        exit_coord: tuple[int, int],
-        outputfile_name: str,
-        is_perfect: bool
-    ) -> None:
-
-        """
-        just stores the parameters of the config file, doesn't check them
-        """
-
-        # TODO: implement guard
-
-        self.__width = width
-        self.__height = height
-        self.__entry_coord = entry_coord
-        self.__exit_coord = exit_coord
-        self.__outputfile_name = outputfile_name
-        self.__is_perfect = is_perfect
-        self.__seed = 42
-
-    def validate(self) -> bool:
-
-        """
-        not implemented, always raises NotImplementedError
-        """
-
-        raise NotImplementedError(".validate not implemented yet")
-        return True
-
-    def ingest(self, inputfile_name: str) -> None:
-
-        """
-        not implemented, just checks the type of the filename
-        raises TypeError if it is not a string
-        """
-
-        # lines: list[str]
-
-        # lines = []
-        if (not isinstance(inputfile_name, str)):
-            raise TypeError
-
-        # TODO: implement guard: file not found and file forbidden,
-        # TODO: call class for reading and parsing inputfile_name
 
 
 class MazeGenInputValidator(abc.ABC):

@@ -288,7 +288,7 @@ class MazeDrill(abc.ABC):
 
         valid directions are:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        if invalid input: raise error
+        raises ValueError if the direction is invalid
         """
 
         neighbour_coord: tuple[int, int]

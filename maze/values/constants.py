@@ -2,7 +2,7 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
-# import
+import typing
 
 # ---------------------------- sniggle ----------------------------
 
@@ -19,6 +19,7 @@ class StringContainer:
     """
 
     map_key_error = "ValueError: Invalid map key! expected one of %s got %s"
+    direction_err = "Error: Invalid direction, expected one of %s got %s"
 
 # ---------------------------- sniggle ----------------------------
 
@@ -101,6 +102,22 @@ class Directions:
             raise ValueError(
                 StringContainer.map_key_error %
                 (cls.valid_map_keys, key)
+            )
+
+    @classmethod
+    def guard_direction(cls, direction: typing.Any) -> None:
+
+        """
+        raises ValueError if direction is not a valid name or value
+
+        valid directions are:
+        [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
+        """
+
+        if (direction not in list(cls.directions)):
+            raise ValueError(
+                StringContainer.direction_err %
+                (list(cls.directions), direction)
             )
 
     @classmethod

@@ -7,7 +7,7 @@ from maze.base import BlueprintMaze
 from maze.cells import FourtyTwoCell
 from maze.solve import PathFinder
 from maze.values.constants import Directions
-from test5 import carve_perfect, tear_down
+from tests.test_imperfect import carve_perfect, tear_down
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 

@@ -28,6 +28,7 @@ class StringContainer:
 
     coord_type_err_0 = "Error: Expected tuple[int, int], got %s"
     coord_type_err_1 = "Error: Expected tuple[int, int], got tuple[%s, %s]"
+    maze_type_err = "Error: Expected Maze, got %s instead"
 
 
 # ---------------------------- sniggle ----------------------------
@@ -537,9 +538,13 @@ class MazeInterface(abc.ABC):
 
         param dom:
             the related Maze instance
+
+        raises TypeError if dom is not a maze
         """
 
-        # TODO: Implementguard dom
+        if (not isinstance(dom, Maze)):
+            raise TypeError(StringContainer.maze_type_err % type(dom))
+
         self.__dom = dom
         self.__frame = ''
         self.__settings = style.MetaStyle()
@@ -643,7 +648,6 @@ class MazeInterface(abc.ABC):
         if name does not exist: use 'default'
         """
 
-        # TODO: implement guard
         self.__settings = style.MetaStyle(style_name)
 
     def set_compact(self, compact: bool = True) -> None:

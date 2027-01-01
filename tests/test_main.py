@@ -8,7 +8,7 @@ import sys
 import tempfile
 from base import MazeGenInputValidator as Validator
 from maze.generate import MazeGenerator
-from test5 import carve_perfect, tear_down
+from tests.test_imperfect import carve_perfect, tear_down
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 

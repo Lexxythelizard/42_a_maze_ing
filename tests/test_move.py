@@ -2,7 +2,9 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
+import typing
 import maze
+from maze.construct import ConstructionWorker
 from maze.move.obj import MazeRunner as MazeRunner
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
@@ -298,6 +300,61 @@ def test_maze_runner_move_with_walls() -> None:
     print("[O.K.]")
 
 
+def assert_raises(
+    error_type: type[Exception], func: typing.Any, *args: typing.Any
+) -> None:
+
+    """
+    calls func with args, just passes if this raises an error of this type
+    """
+
+    try:
+        func(*args)
+    except error_type:
+        return
+    assert (False)
+
+
+def test_guards() -> None:
+
+    """
+    invalid mazes, coords, directions and seeds raise an error
+    a runner at the edge stays there, even if the outer wall is open
+    """
+
+    test: MazeRunner
+    dom: maze.Maze
+
+    print("test guards of maze runner :\t\t\t", end='')
+
+    dom = maze.Maze((3, 3))
+    test = MazeRunner(dom)
+
+    assert_raises(TypeError, MazeRunner, "maze")
+    assert_raises(TypeError, MazeRunner, dom, "position")
+    assert_raises(TypeError, MazeRunner, dom, (0, 'a'))
+    assert_raises(IndexError, MazeRunner, dom, (3, 0))
+    assert_raises(IndexError, test._set_position, (0, -1))
+
+    for direction in ("up", 3, 0, None):
+        assert_raises(ValueError, test.move, direction)
+        assert_raises(ValueError, test.is_open, direction)
+        assert_raises(ValueError, test.is_visited, direction)
+        assert_raises(ValueError, test.get_neighbour_coord, (0, 0), direction)
+        assert_raises(ValueError, test.is_neighbour, (0, 0), direction, dom)
+
+    assert_raises(TypeError, ConstructionWorker(dom).set_seed, "42")
+
+    assert (test.position == (0, 0))
+    assert (test.move("north") is False)
+    assert (test.move(8) is False)
+    assert (test.position == (0, 0))
+    assert (test.move('e') is True)
+    assert (test.position == (1, 0))
+
+    print("[O.K.]")
+
+
 # ---------------------------- utils ----------------------------
 
 # def ...
@@ -317,6 +374,7 @@ def main() -> None:
     test_maze_runner_check_walls()
     test_maze_runner_check_visited()
     test_maze_runner_move_with_walls()
+    test_guards()
     print("\n------------------------------------")
 
 

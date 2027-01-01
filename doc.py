@@ -81,7 +81,7 @@ class Topic(typing.NamedTuple):
         name:   the input which selects it, works as well as its number
         info:   its job in a few words
         obj:    the class, function or module to display
-        test:   the file which tests it, empty if there is none
+        test:   the module which tests it, empty if there is none
     """
 
     name: str
@@ -105,47 +105,47 @@ class DocContainer:
     groups: dict[str, list[Topic]] = {
         "the base": [
             Topic("directions", "values of the walls and directions",
-                  Directions, "test1.py"),
+                  Directions, "tests.test_maze"),
             Topic("cell", "one cell with four walls",
-                  RegularCell, "test0.py"),
+                  RegularCell, "tests.test_cells"),
             Topic("42cell", "locked cell of the 42 pattern",
-                  FourtyTwoCell, "test0.py"),
+                  FourtyTwoCell, "tests.test_cells"),
             Topic("maze", "holds the cells, opens and closes walls",
-                  Maze, "test1.py"),
+                  Maze, "tests.test_maze"),
         ],
         "maps": [
             Topic("relative map", "directions seen from one cell",
-                  RelativeMazeMap, "test2.py"),
+                  RelativeMazeMap, "tests.test_map"),
             Topic("map", "one relative map for each cell",
-                  MazeMap, "test2.py"),
+                  MazeMap, "tests.test_map"),
         ],
         "moving and building": [
             Topic("mazerunner", "walks through the maze",
-                  MazeRunner, "test3.py"),
+                  MazeRunner, "tests.test_move"),
             Topic("construct", "carves the passages (both algorithms)",
-                  ConstructionWorker, "test5.py"),
+                  ConstructionWorker, "tests.test_imperfect"),
             Topic("foreman", "looks for open 3x3 areas",
-                  Foreman, "test5.py"),
+                  Foreman, "tests.test_imperfect"),
             Topic("pathfinder", "finds the shortest path",
-                  PathFinder, "test6.py"),
+                  PathFinder, "tests.test_pathfinder"),
             Topic("generator", "orchestrates all the classes above",
-                  MazeGenerator, "test7.py"),
+                  MazeGenerator, "tests.test_main"),
         ],
         "display": [
             Topic("style", "colours and symbols",
-                  MetaStyle, "test9.py"),
+                  MetaStyle, "tests.test_menu"),
             Topic("output", "turns the maze into a string",
-                  CLIOutput, "test4.py"),
+                  CLIOutput, "tests.test_cli"),
             Topic("menu", "asks the user, draws and animates",
-                  Menu, "test9.py"),
+                  Menu, "tests.test_menu"),
         ],
         "program": [
             Topic("validator", "checks and reads the config file",
-                  MazeGenInputValidator, "test7.py"),
+                  MazeGenInputValidator, "tests.test_main"),
             Topic("output file", "writes the maze to OUTPUT_FILE",
-                  write_output, "test8.py"),
+                  write_output, "tests.test_output"),
             Topic("main", "the main program a_maze_ing.py",
-                  a_maze_ing, "test7.py"),
+                  a_maze_ing, "tests.test_main"),
             Topic("package", "front door of the pip package",
                   mazegen, ""),
         ],
@@ -231,7 +231,7 @@ def show_code(topic: Topic) -> None:
 def run_test(topic: Topic) -> None:
 
     """
-    runs the test file of the topic and prints the result
+    runs the tests of the topic and prints the result
     """
 
     result: subprocess.CompletedProcess[bytes]
@@ -242,7 +242,7 @@ def run_test(topic: Topic) -> None:
 
     print(StringContainer.test_start % topic.test, flush=True)
     result = subprocess.run(
-        [sys.executable, topic.test], cwd=Settings.folder
+        [sys.executable, "-m", topic.test], cwd=Settings.folder
     )
 
     if (result.returncode == 0):

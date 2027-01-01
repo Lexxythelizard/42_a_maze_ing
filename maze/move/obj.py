@@ -18,7 +18,6 @@ class StringContainer:
     """
 
     maze_type_err = "TypeError: expected Maze, got %s instead"
-    spaceholder = "[Spaceholder]"
 
 
 # ---------------------------- sniggle ----------------------------
@@ -122,15 +121,18 @@ class MazeRunner(base.BlueprintMazeRunner, base.Orientation):
         returns True if success, else returns False
         valid direction:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        raises error if unvalid direction: ...under vonstruction
+        raises ValueError if the direction is invalid
         """
 
-        # TODO: Implement Guard
+        neighbours: list[tuple[int, int]]
+
         if (self.is_open(direction)):
-            neighbour_coord = self.get_neighbour_by_direction(
-                    maze=self.dom, coord=self.position, direction=direction
-                )[0]
-            self._set_position(neighbour_coord)
+            neighbours = self.get_neighbour_by_direction(
+                maze=self.dom, coord=self.position, direction=direction
+            )
+            if (not neighbours):
+                return (False)
+            self._set_position(neighbours[0])
             self.cell.visit()
             return (True)
         return (False)
@@ -206,7 +208,7 @@ class MazeRunner(base.BlueprintMazeRunner, base.Orientation):
         if (neighbour) cell.visited is True return True else return False
         valid direction:
         [1, 2, 4, 8, 'n', 'e', 's', 'w', "north", "east", "south", "west"]
-        raises error if unvalid direction: ...under vonstruction
+        raises ValueError if the direction is invalid
         """
 
         neighbour: typing.Any

@@ -8,7 +8,7 @@ import sys
 import tempfile
 from maze.generate import MazeGenerator
 from maze.output import format_output
-from test7 import VALID, assert_error, to_config
+from tests.test_main import VALID, assert_error, to_config
 
 # ++++++++++++++++++++++++++++ globals ++++++++++++++++++++++++++++
 

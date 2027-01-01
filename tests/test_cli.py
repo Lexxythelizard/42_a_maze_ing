@@ -2,9 +2,11 @@
 
 # ++++++++++++++++++++++++++++ imports ++++++++++++++++++++++++++++
 
+import typing
 import maze
 from maze.ui.cli.obj import Output
-from maze.cells import Cell
+from maze.cells import Cell, FourtyTwoCell
+from maze.ui.cli.styles import MetaStyle
 # import maze.ui.cli.base as sniggle
 
 # ++++++++++++++++++++++++++++ funcs ++++++++++++++++++++++++++++
@@ -196,7 +198,8 @@ def test_frame_interface_no_colors() -> None:
 def test_frame_interface_colors() -> None:
 
     """
-    not implemented yet, test9.py contains a test of the colors
+    the same with colors: each part starts with its code and ends with reset
+    42 cells get their own color
     """
 
     test: Output
@@ -210,8 +213,61 @@ def test_frame_interface_colors() -> None:
     print("test FrameInterface with colors :\t\t", end='')
 
     assert (test.dom == dom)
+    assert (
+        test.frame_interface.get_row_top(dom, 0, 'green', 'red') ==
+        ' '.join(["\033[32m+   +\033[0m"] * 4) + '\n'
+    )
+    assert (
+        test.frame_interface.get_row_middle(dom, 0, 'green', 'red') ==
+        ' '.join(["\033[32m \033[0m %s \033[32m \033[0m"] * 4) + '\n'
+    )
+    assert (
+        test.frame_interface.get_row_bottom(dom, 0, 'green', 'red') ==
+        ' '.join(["\033[32m+   +\033[0m"] * 4) + '\n'
+    )
 
-    print("[Implement; expand method]")
+    dom = maze.Maze((9, 7))
+    assert (dom.set_fourty_two() is True)
+    for y in range(dom.height):
+        line = test.frame_interface.get_row_top(dom, y, 'green', 'red')
+        for x in range(dom.width):
+            is_42 = isinstance(dom.cells[x][y], FourtyTwoCell)
+            part = "\033[31m+ - +\033[0m" if is_42 else "\033[32m"
+            assert (line.startswith(part))
+            line = line[len("\033[32m+   +\033[0m "):]
+    print("[O.K.]")
+
+
+def test_guards() -> None:
+
+    """
+    something else than a maze or a style leads to a TypeError
+    an unknown style leads to 'default'
+    """
+
+    test: Output
+    wrong: typing.Any
+
+    print("test guards of output and styles :\t\t", end='')
+
+    wrong = "maze"
+    try:
+        Output(dom=wrong)
+        assert (False)
+    except TypeError as error:
+        assert ("Expected Maze" in str(error))
+
+    for setter in (MetaStyle()._set_wall, MetaStyle()._set_cell):
+        try:
+            setter(wrong)
+            assert (False)
+        except TypeError as error:
+            assert ("Expected a style" in str(error))
+
+    test = Output(dom=maze.Maze((4, 4)))
+    test.set_style("no style")
+    assert (test.settings.name == "default")
+    print("[O.K.]")
 
 
 def test_maze_interface_no_colors() -> None:
@@ -345,6 +401,7 @@ def main() -> None:
     test_cell_interface_colors()
     test_frame_interface_no_colors()
     test_frame_interface_colors()
+    test_guards()
     test_maze_interface_no_colors()
     print("\n------------------------------------")
 

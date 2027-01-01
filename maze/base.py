@@ -19,7 +19,8 @@ class StringContainer:
     '%s' and '%d' get filled when the error is raised
     """
 
-    coord_err = "Error: Coords must be 0 < x %d; 0 < y < %d; got x: %d, y: %d"
+    coord_err = "Error: Coords must be 0 <= x < %d; 0 <= y < %d"
+    coord_err += "; got x: %d, y: %d"
     size_err = "Error: Size (width, height) must be greater than 0"
     size_err += ", got (%d, %d)"
     cell_err = "Error: Expected instance of Cell got %s instead"
@@ -298,19 +299,20 @@ class BlueprintMaze(abc.ABC):
 
         """
         raises error if coord type is invalid
-        ToDo: source out...
         """
 
         x: int
         y: int
 
         if (not isinstance(coord, tuple)):
-            raise TypeError(StringContainer.coord_type_err_0)
+            raise TypeError(StringContainer.coord_type_err_0 % (coord,))
         if (len(coord) != 2):
-            raise TypeError(StringContainer.coord_type_err_0)
+            raise TypeError(StringContainer.coord_type_err_0 % (coord,))
         x, y = coord
         if (not (isinstance(x, int) and isinstance(y, int))):
-            raise TypeError(StringContainer.coord_type_err_1)
+            raise TypeError(
+                StringContainer.coord_type_err_1 % (type(x), type(y))
+            )
 
     @staticmethod
     def _guard_coord_val(
@@ -319,7 +321,6 @@ class BlueprintMaze(abc.ABC):
 
         """
         raises error if coords are invalid
-        ToDo: source out...
         """
 
         x: int

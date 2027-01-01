@@ -28,6 +28,8 @@ Module			=	-m
 
 Debugger		=	pdb
 
+Tests			=	tests
+
 #  tools, get installed into the virtual environment
 
 Tools			=	flake8 \
@@ -81,6 +83,9 @@ run:
 debug:
 	$(Python) $(Module) $(Debugger) $(This_Dir)/$(NAME) $(Config)
 
+test:
+	$(Python) $(Module) $(Tests)
+
 build: $(Installed)
 	$(Venv_Python) $(Module) build --outdir $(This_Dir)
 
@@ -117,6 +122,7 @@ $(Installed):
 	install \
 	run \
 	debug \
+	test \
 	build \
 	fclean \
 	clean \
