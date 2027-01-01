@@ -1,0 +1,26 @@
+# how to build the package: python -m build --outdir .
+
+[build-system]
+# 77 is the first version which accepts license = "MIT"
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mazegen"
+# has to be the same as in mazegen/__init__.py
+version = "1.0.0"
+description = "Reproducible maze generator with shortest path"
+readme = "mazegen/README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "adamasch" }, { name = "lenivorb" }]
+
+[tool.setuptools.packages.find]
+include = ["mazegen", "maze", "maze.*"]
+# menu and terminal output belong to the main program, not to the generator
+exclude = ["maze.ui", "maze.ui.*"]
+
+[tool.setuptools.package-data]
+mazegen = ["README.md", "py.typed"]
+maze = ["py.typed"]
